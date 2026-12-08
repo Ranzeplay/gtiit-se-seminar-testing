@@ -62,4 +62,14 @@ class CellTest {
         assertNotEquals(null, new Cell(4));
         assertNotEquals(null, new Cell(8));
     }
+
+    @Test
+    void equality() {
+        var cell = new Cell(2);
+        assertEquals(cell, cell);
+        assertEquals(new Cell(2), new Cell(2));
+        assertNotEquals(new Cell(2), false);
+        assertNotEquals(new Cell(2), null);
+        assertNotEquals(new Cell(2), new Cell(8));
+    }
 }
