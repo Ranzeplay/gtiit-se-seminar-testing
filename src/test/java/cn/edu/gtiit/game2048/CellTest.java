@@ -28,5 +28,29 @@ class CellTest {
         assertEquals(2, cell.getValue());
     }
 
+    @Test
+    void illegalMerge() {
+        Cell cell = new Cell(2);
+        assertThrows(NullPointerException.class, () -> cell.mergeWith(null));
+        assertThrows(IllegalArgumentException.class, () -> cell.mergeWith(new Cell(0)));
+        assertThrows(IllegalArgumentException.class, () -> cell.mergeWith(new Cell(4)));
+        assertThrows(IllegalArgumentException.class, () -> new Cell(0).mergeWith(new Cell(4)));
+    }
+
+    @Test
+    void invalidMerge() {
+        Cell cell = new Cell(2);
+        assertThrows(NullPointerException.class, () -> cell.canMergeWith(null));
+        assertFalse(cell.canMergeWith(new Cell(4)));
+        assertFalse(new Cell(0).canMergeWith(new Cell(4)));
+        assertFalse(new Cell(0).canMergeWith(new Cell(0)));
+    }
+
+    @Test
+    void illegalCtor() {
+        assertThrows(IllegalArgumentException.class, () -> new Cell(-5));
+        assertThrows(IllegalArgumentException.class, () -> new Cell(3));
+    }
+
     // TODO (Phase 2): add your own tests, at least one per public method of Cell.
 }
