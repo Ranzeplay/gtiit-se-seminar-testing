@@ -52,5 +52,14 @@ class CellTest {
     void illegalCtor() {
         assertThrows(IllegalArgumentException.class, () -> new Cell(-5));
         assertThrows(IllegalArgumentException.class, () -> new Cell(3));
+        assertThrows(IllegalArgumentException.class, () -> new Cell(1));
+    }
+
+    @Test
+    void legalCtor() {
+        assertNotEquals(null, new Cell(0));
+        assertNotEquals(null, new Cell(2));
+        assertNotEquals(null, new Cell(4));
+        assertNotEquals(null, new Cell(8));
     }
 }
