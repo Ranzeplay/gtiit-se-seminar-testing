@@ -28,6 +28,8 @@ class CellTest {
         assertEquals(2, cell.getValue());
     }
 
+    // TODO (Phase 2): add your own tests, at least one per public method of Cell.
+
     @Test
     void illegalMerge() {
         Cell cell = new Cell(2);
@@ -51,6 +53,4 @@ class CellTest {
         assertThrows(IllegalArgumentException.class, () -> new Cell(-5));
         assertThrows(IllegalArgumentException.class, () -> new Cell(3));
     }
-
-    // TODO (Phase 2): add your own tests, at least one per public method of Cell.
 }
