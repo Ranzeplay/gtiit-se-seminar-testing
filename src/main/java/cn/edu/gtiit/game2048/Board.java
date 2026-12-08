@@ -3,7 +3,6 @@ package cn.edu.gtiit.game2048;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
@@ -254,17 +253,8 @@ public final class Board {
      * @return a new set with the position of every empty cell (empty if the board is full)
      */
     public Set<Position> getEmptyPositions() {
-        Set<Position> emptyPositions = new HashSet<>();
-        for (int r = 0; r < size; r++) {
-            for (int c = 0; c < size; c++) {
-                if (grid[r][c].isEmpty()) {
-    
-                    emptyPositions.add(new Position(r, c));
-        
-                }
-            }
-        }
-        return emptyPositions;
+        // TODO (Phase 1): implement this method as specified above.
+        throw new UnsupportedOperationException("TODO: Board.getEmptyPositions");
     }
 
     /**
@@ -273,8 +263,8 @@ public final class Board {
      * @return {@code true} if some cell is empty
      */
     public boolean hasEmptyCells() {
-        Boolean result = !getEmptyPositions().isEmpty();
-        return result;
+        // TODO (Phase 1): implement this method as specified above.
+        throw new UnsupportedOperationException("TODO: Board.hasEmptyCells");
     }
 
     /**
@@ -283,7 +273,8 @@ public final class Board {
      * @return {@code true} if no cell is empty
      */
     public boolean isFull() {
-        return !hasEmptyCells();
+        // TODO (Phase 1): implement this method as specified above.
+        throw new UnsupportedOperationException("TODO: Board.isFull");
     }
 
     /**
@@ -292,13 +283,8 @@ public final class Board {
      * @return the largest cell value, or 0 if every cell is empty
      */
     public int getMaxValue() {
-        int max = 0;
-        for (int r = 0; r < size; r++) {
-            for (int c = 0; c < size; c++) {
-                max = Math.max(max, grid[r][c].getValue());
-            }
-        }
-        return max;
+        // TODO (Phase 1): implement this method as specified above.
+        throw new UnsupportedOperationException("TODO: Board.getMaxValue");
     }
 
     /**
@@ -308,7 +294,8 @@ public final class Board {
      *         {@link #WINNING_VALUE}
      */
     public boolean isWinningBoard() {
-        return getMaxValue() >= WINNING_VALUE;
+        // TODO (Phase 1): implement this method as specified above.
+        throw new UnsupportedOperationException("TODO: Board.isWinningBoard");
     }
 
     /**
@@ -345,15 +332,8 @@ public final class Board {
      * @throws NullPointerException if {@code direction} is {@code null}
      */
     public boolean move(Direction direction) {
-        if (direction == null) {
-            throw new NullPointerException("Direction cannot be null");
-        }
-        return switch (direction) {
-            case LEFT -> moveLeft();
-            case RIGHT -> moveRight();
-            case UP -> moveUp();
-            case DOWN -> moveDown();
-        };
+        // TODO (Phase 1): implement this method as specified above.
+        throw new UnsupportedOperationException("TODO: Board.move");
     }
 
     // ======================= MOVES =======================
