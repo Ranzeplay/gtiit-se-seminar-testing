@@ -1,7 +1,5 @@
 package cn.edu.gtiit.game2048;
 
-import java.util.Objects;
-
 /**
  * A single cell of the 2048 board.
  *
@@ -70,7 +68,7 @@ public final class Cell {
      */
     public boolean canMergeWith(Cell other) {
         // TODO (Phase 1): implement this method as specified above.
-        if(other == null) throw new IllegalArgumentException();
+        if(other == null) throw new NullPointerException("Other cell cannot be null");
         return other.value == this.value && this.value != 0;
     }
 
