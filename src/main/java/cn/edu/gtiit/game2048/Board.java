@@ -255,7 +255,16 @@ public final class Board {
      */
     public Set<Position> getEmptyPositions() {
         // TODO (Phase 1): implement this method as specified above.
-        throw new UnsupportedOperationException("TODO: Board.getEmptyPositions");
+        var pos = new HashSet<Position>();
+        for(int i = 0; i < grid.length; i++) {
+            for (int j = 0; j < grid[i].length; j++) {
+                if(grid[i][j].getValue() == 0) {
+                    pos.add(new Position(i, j));
+                }
+            }
+        }
+
+        return pos;
     }
 
     /**
@@ -265,7 +274,7 @@ public final class Board {
      */
     public boolean hasEmptyCells() {
         // TODO (Phase 1): implement this method as specified above.
-        throw new UnsupportedOperationException("TODO: Board.hasEmptyCells");
+        return !isFull();
     }
 
     /**
@@ -275,7 +284,14 @@ public final class Board {
      */
     public boolean isFull() {
         // TODO (Phase 1): implement this method as specified above.
-        throw new UnsupportedOperationException("TODO: Board.isFull");
+        for(int i = 0; i < grid.length; i++) {
+            for (int j = 0; j < grid[i].length; j++) {
+                if(grid[i][j].getValue() == 0) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /**
@@ -285,7 +301,14 @@ public final class Board {
      */
     public int getMaxValue() {
         // TODO (Phase 1): implement this method as specified above.
-        throw new UnsupportedOperationException("TODO: Board.getMaxValue");
+        int max = grid[0][0].getValue();
+        for(int i = 0; i < grid.length; i++) {
+            for (int j = 0; j < grid[i].length; j++) {
+                max = Math.max(max, grid[i][j].getValue());
+            }
+        }
+
+        return max;
     }
 
     /**
@@ -296,7 +319,15 @@ public final class Board {
      */
     public boolean isWinningBoard() {
         // TODO (Phase 1): implement this method as specified above.
-        throw new UnsupportedOperationException("TODO: Board.isWinningBoard");
+        for(int i = 0; i < grid.length; i++) {
+            for (int j = 0; j < grid[i].length; j++) {
+                if(grid[i][j].getValue() >= WINNING_VALUE) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -334,7 +365,18 @@ public final class Board {
      */
     public boolean move(Direction direction) {
         // TODO (Phase 1): implement this method as specified above.
-        throw new UnsupportedOperationException("TODO: Board.move");
+        switch(direction) {
+            case DOWN:
+                return moveDown();
+            case LEFT:
+                return moveLeft();
+            case RIGHT:
+                return moveRight();
+            case UP:
+                return moveUp();
+            default:
+                throw new IllegalStateException();
+        }
     }
 
     // ======================= MOVES =======================

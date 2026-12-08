@@ -1,5 +1,7 @@
 package cn.edu.gtiit.game2048;
 
+import java.util.Objects;
+
 /**
  * A single cell of the 2048 board.
  *
@@ -67,10 +69,9 @@ public final class Cell {
      * @throws NullPointerException if {@code other} is {@code null}
      */
     public boolean canMergeWith(Cell other) {
-        if (other == null) {
-            throw new NullPointerException("Other cell cannot be null");
-        }
-        return !this.isEmpty() && !other.isEmpty() && this.value == other.value;
+        // TODO (Phase 1): implement this method as specified above.
+        if(other == null) throw new IllegalArgumentException();
+        return other.value == this.value && this.value != 0;
     }
 
     /**
@@ -84,17 +85,10 @@ public final class Cell {
      *                                  or if the merged value does not fit in an {@code int}
      */
     public Cell mergeWith(Cell other) {
-        if (other == null) {
-            throw new NullPointerException("Other cell cannot be null");
-        }
-        if (!this.canMergeWith(other)) {
-            throw new IllegalArgumentException("Cells cannot be merged");
-        }
-        int mergedValue = this.value * 2;
-        if (mergedValue < 0) {
-            throw new IllegalArgumentException("Merged value does not fit in an int: " + mergedValue);
-        }
-        return new Cell(mergedValue);
+        // TODO (Phase 1): implement this method as specified above.
+        if(other == null) throw new NullPointerException();
+        if(this.value == 0 || (this.value != other.value)) throw new IllegalArgumentException();
+        return new Cell(this.value * 2);
     }
 
     /**
