@@ -69,6 +69,13 @@ public final class Cell {
     public boolean canMergeWith(Cell other) {
         // TODO (Phase 1): implement this method as specified above.
         if(other == null) throw new NullPointerException("Other cell cannot be null");
+
+        try {
+            Math.multiplyExact(this.value, 2);
+        } catch (ArithmeticException e) {
+            return false;
+        }
+
         return other.value == this.value && this.value != 0;
     }
 
@@ -85,7 +92,7 @@ public final class Cell {
     public Cell mergeWith(Cell other) {
         // TODO (Phase 1): implement this method as specified above.
         if(other == null) throw new NullPointerException();
-        if(this.value == 0 || (this.value != other.value)) throw new IllegalArgumentException();
+        if(!canMergeWith(other)) throw new IllegalArgumentException();
         return new Cell(this.value * 2);
     }
 
