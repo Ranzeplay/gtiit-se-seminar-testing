@@ -1,9 +1,11 @@
 package cn.edu.gtiit.game2048;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Sample tests for {@link Cell}. Extend this class with your own tests (Phase 2).
@@ -71,5 +73,43 @@ class CellTest {
         assertNotEquals(new Cell(2), false);
         assertNotEquals(new Cell(2), null);
         assertNotEquals(new Cell(2), new Cell(8));
+    }
+
+    @Test
+    void merge() {
+        Cell cell1 = new Cell(2);
+        Cell cell2 = new Cell(2);
+        Cell result = cell1.mergeWith(cell2);
+        assertEquals(4, result.getValue());
+        assertEquals(2, cell1.getValue());
+        assertEquals(2, cell2.getValue());
+    }
+
+    @Test
+    void canMerge() {
+        Cell cell1 = new Cell(2);
+        Cell cell2 = new Cell(2);
+        assertTrue(cell1.canMergeWith(cell2));
+        assertTrue(cell2.canMergeWith(cell1));
+    }
+
+    @Test 
+    void cannotMergeWithEmptyCell() {
+        Cell cell1 = new Cell(2);
+        Cell cell2 = new Cell(0);
+        assertFalse(cell1.canMergeWith(cell2));
+        assertFalse(cell2.canMergeWith(cell1));
+    }
+
+    @Test 
+    void CanJudgeEmptyCell() {
+        Cell cell1 = new Cell(0);
+        assertTrue(cell1.isEmpty());
+    }
+
+    @Test 
+    void CanGetValue() {
+        Cell cell1 = new Cell(2);
+        assertEquals(2, cell1.getValue());
     }
 }
