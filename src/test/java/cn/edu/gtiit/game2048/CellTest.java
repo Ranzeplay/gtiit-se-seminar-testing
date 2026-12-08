@@ -71,7 +71,7 @@ class CellTest {
         var cell = new Cell(2);
         assertEquals(cell, cell);
         assertEquals(new Cell(2), new Cell(2));
-        assertNotEquals(new Cell(2), false);
+        assertNotEquals(new Cell(2), Boolean.FALSE);
         assertNotEquals(new Cell(2), null);
         assertNotEquals(new Cell(2), new Cell(8));
     }
@@ -112,5 +112,16 @@ class CellTest {
     void CanGetValue() {
         Cell cell1 = new Cell(2);
         assertEquals(2, cell1.getValue());
+    }
+
+    @Test 
+    void hashCodeMeta() {
+        Cell c1 = new Cell(2);
+        Cell c2 = new Cell(2);
+        Cell c3 = new Cell(4);
+
+        assertEquals(c1.hashCode(), c2.hashCode());
+        assertEquals(c1.hashCode(), c1.hashCode());
+        assertNotEquals(c1.hashCode(), c3.hashCode());
     }
 }
