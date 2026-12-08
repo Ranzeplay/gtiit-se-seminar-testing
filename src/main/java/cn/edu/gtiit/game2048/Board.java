@@ -254,17 +254,17 @@ public final class Board {
      * @return a new set with the position of every empty cell (empty if the board is full)
      */
     public Set<Position> getEmptyPositions() {
-        // TODO (Phase 1): implement this method as specified above.
-        var pos = new HashSet<Position>();
-        for(int i = 0; i < grid.length; i++) {
-            for (int j = 0; j < grid[i].length; j++) {
-                if(grid[i][j].getValue() == 0) {
-                    pos.add(new Position(i, j));
+        Set<Position> emptyPositions = new HashSet<>();
+        for (int r = 0; r < size; r++) {
+            for (int c = 0; c < size; c++) {
+                if (grid[r][c].isEmpty()) {
+    
+                    emptyPositions.add(new Position(r, c));
+        
                 }
             }
         }
-
-        return pos;
+        return emptyPositions;
     }
 
     /**
@@ -273,8 +273,8 @@ public final class Board {
      * @return {@code true} if some cell is empty
      */
     public boolean hasEmptyCells() {
-        // TODO (Phase 1): implement this method as specified above.
-        return !isFull();
+        Boolean result = !getEmptyPositions().isEmpty();
+        return result;
     }
 
     /**
@@ -283,15 +283,7 @@ public final class Board {
      * @return {@code true} if no cell is empty
      */
     public boolean isFull() {
-        // TODO (Phase 1): implement this method as specified above.
-        for(int i = 0; i < grid.length; i++) {
-            for (int j = 0; j < grid[i].length; j++) {
-                if(grid[i][j].getValue() == 0) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        return !hasEmptyCells();
     }
 
     /**
@@ -300,14 +292,12 @@ public final class Board {
      * @return the largest cell value, or 0 if every cell is empty
      */
     public int getMaxValue() {
-        // TODO (Phase 1): implement this method as specified above.
-        int max = grid[0][0].getValue();
-        for(int i = 0; i < grid.length; i++) {
-            for (int j = 0; j < grid[i].length; j++) {
-                max = Math.max(max, grid[i][j].getValue());
+        int max = 0;
+        for (int r = 0; r < size; r++) {
+            for (int c = 0; c < size; c++) {
+                max = Math.max(max, grid[r][c].getValue());
             }
         }
-
         return max;
     }
 
@@ -318,16 +308,7 @@ public final class Board {
      *         {@link #WINNING_VALUE}
      */
     public boolean isWinningBoard() {
-        // TODO (Phase 1): implement this method as specified above.
-        for(int i = 0; i < grid.length; i++) {
-            for (int j = 0; j < grid[i].length; j++) {
-                if(grid[i][j].getValue() >= WINNING_VALUE) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return getMaxValue() >= WINNING_VALUE;
     }
 
     /**
@@ -364,19 +345,15 @@ public final class Board {
      * @throws NullPointerException if {@code direction} is {@code null}
      */
     public boolean move(Direction direction) {
-        // TODO (Phase 1): implement this method as specified above.
-        switch(direction) {
-            case DOWN:
-                return moveDown();
-            case LEFT:
-                return moveLeft();
-            case RIGHT:
-                return moveRight();
-            case UP:
-                return moveUp();
-            default:
-                throw new IllegalStateException();
+        if (direction == null) {
+            throw new NullPointerException("Direction cannot be null");
         }
+        return switch (direction) {
+            case LEFT -> moveLeft();
+            case RIGHT -> moveRight();
+            case UP -> moveUp();
+            case DOWN -> moveDown();
+        };
     }
 
     // ======================= MOVES =======================
