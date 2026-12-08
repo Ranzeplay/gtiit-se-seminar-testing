@@ -59,10 +59,10 @@ class CellTest {
 
     @Test
     void legalCtor() {
-        assertNotEquals(null, new Cell(0));
-        assertNotEquals(null, new Cell(2));
-        assertNotEquals(null, new Cell(4));
-        assertNotEquals(null, new Cell(8));
+        assertNotEquals(new Cell(0), null);
+        assertNotEquals(new Cell(2), null);
+        assertNotEquals(new Cell(4), null);
+        assertNotEquals(new Cell(8), null);
     }
 
     @Test
