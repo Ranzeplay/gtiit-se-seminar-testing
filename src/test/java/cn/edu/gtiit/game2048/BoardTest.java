@@ -3,6 +3,9 @@ package cn.edu.gtiit.game2048;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import cn.edu.gtiit.game2048.Board.Direction;
+
+import java.util.Arrays;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -389,5 +392,311 @@ class BoardTest {
         });
 
         assertNotEquals(board1.hashCode(), board2.hashCode());
+    }
+
+    @Test
+    void moveUpNotMerge() {
+        int src[][] = new int[][] {
+            { 0, 0, 0, 0 },
+            { 0, 4, 0, 0 },
+            { 0, 0, 2, 0 },
+            { 0, 0, 0, 0 }
+        };
+
+        int dest[][] = new int[][] {
+            { 0, 4, 2, 0 },
+            { 0, 0, 0, 0 },
+            { 0, 0, 0, 0 },
+            { 0, 0, 0, 0 }
+        };
+
+        Board board = Board.of(src);
+
+        assertTrue(board.moveUp());
+        assertTrue(Arrays.deepEquals(valuesOf(board), dest));
+    }
+
+    @Test
+    void moveUpMerge() {
+        int src[][] = new int[][] {
+            { 0, 0, 4, 0 },
+            { 0, 4, 4, 0 },
+            { 0, 4, 4, 0 },
+            { 0, 0, 0, 0 }
+        };
+
+        int dest[][] = new int[][] {
+            { 0, 8, 8, 0 },
+            { 0, 0, 4, 0 },
+            { 0, 0, 0, 0 },
+            { 0, 0, 0, 0 }
+        };
+
+        Board board = Board.of(src);
+
+        assertTrue(board.moveUp());
+        assertTrue(Arrays.deepEquals(valuesOf(board), dest));
+    }
+
+    @Test
+    void moveUpBlocked() {
+        int src[][] = new int[][] {
+            { 4, 4, 4, 4 },
+            { 0, 0, 0, 0 },
+            { 0, 0, 0, 0 },
+            { 0, 0, 0, 0 }
+        };
+
+        Board board = Board.of(src);
+
+        assertFalse(board.moveUp());
+    }
+
+    @Test
+    void moveUpMeta() {
+        int src[][] = new int[][] {
+            { 0, 0, 4, 0 },
+            { 0, 4, 4, 0 },
+            { 0, 4, 4, 0 },
+            { 0, 0, 0, 0 }
+        };
+
+        Board board1 = Board.of(src);
+        Board board2 = Board.of(src);
+
+        assertEquals(board1.moveUp(), board2.move(Direction.UP));
+    }
+
+    @Test
+    void moveDownNotMerge() {
+        int src[][] = new int[][] {
+            { 0, 0, 0, 0 },
+            { 0, 4, 0, 0 },
+            { 0, 0, 2, 0 },
+            { 0, 0, 0, 0 }
+        };
+
+        int dest[][] = new int[][] {
+            { 0, 0, 0, 0 },
+            { 0, 0, 0, 0 },
+            { 0, 0, 0, 0 },
+            { 0, 4, 2, 0 }
+        };
+
+        Board board = Board.of(src);
+
+        assertTrue(board.moveDown());
+        assertTrue(Arrays.deepEquals(valuesOf(board), dest));
+    }
+
+    @Test
+    void moveDownMerge() {
+        int src[][] = new int[][] {
+            { 0, 0, 0, 0 },
+            { 0, 4, 4, 0 },
+            { 0, 4, 4, 0 },
+            { 0, 0, 4, 0 }
+        };
+
+        int dest[][] = new int[][] {
+            { 0, 0, 0, 0 },
+            { 0, 0, 0, 0 },
+            { 0, 0, 4, 0 },
+            { 0, 8, 8, 0 }
+        };
+
+        Board board = Board.of(src);
+
+        assertTrue(board.moveDown());
+        assertTrue(Arrays.deepEquals(valuesOf(board), dest));
+    }
+
+    @Test
+    void moveDownBlocked() {
+        int src[][] = new int[][] {
+            { 0, 0, 0, 0 },
+            { 0, 0, 0, 0 },
+            { 0, 0, 0, 0 },
+            { 4, 4, 4, 4 }
+        };
+
+        Board board = Board.of(src);
+
+        assertFalse(board.moveDown());
+    }
+
+    @Test
+    void moveDownMeta() {
+        int src[][] = new int[][] {
+            { 0, 0, 4, 0 },
+            { 0, 4, 4, 0 },
+            { 0, 4, 4, 0 },
+            { 0, 0, 0, 0 }
+        };
+
+        Board board1 = Board.of(src);
+        Board board2 = Board.of(src);
+
+        assertEquals(board1.moveDown(), board2.move(Direction.DOWN));
+    }
+
+    @Test
+    void moveRightNotMerge() {
+        int src[][] = new int[][] {
+            { 0, 0, 0, 0 },
+            { 0, 4, 0, 0 },
+            { 0, 0, 2, 0 },
+            { 0, 0, 0, 0 }
+        };
+
+        int dest[][] = new int[][] {
+            { 0, 0, 0, 0 },
+            { 0, 0, 0, 4 },
+            { 0, 0, 0, 2 },
+            { 0, 0, 0, 0 }
+        };
+
+        Board board = Board.of(src);
+
+        assertTrue(board.moveRight());
+        assertTrue(Arrays.deepEquals(valuesOf(board), dest));
+    }
+
+    @Test
+    void moveRightMerge() {
+        int src[][] = new int[][] {
+            { 0, 0, 0, 0 },
+            { 0, 4, 4, 4 },
+            { 0, 4, 4, 0 },
+            { 0, 0, 0, 0 }
+        };
+
+        int dest[][] = new int[][] {
+            { 0, 0, 0, 0 },
+            { 0, 0, 4, 8 },
+            { 0, 0, 0, 8 },
+            { 0, 0, 0, 0 }
+        };
+
+        Board board = Board.of(src);
+
+        assertTrue(board.moveRight());
+        assertTrue(Arrays.deepEquals(valuesOf(board), dest));
+    }
+
+    @Test
+    void moveRightMeta() {
+        int src[][] = new int[][] {
+            { 0, 0, 0, 0 },
+            { 0, 4, 4, 4 },
+            { 0, 4, 4, 0 },
+            { 0, 0, 0, 0 }
+        };
+
+        Board board1 = Board.of(src);
+        Board board2 = Board.of(src);
+
+        assertEquals(board1.moveRight(), board2.move(Direction.RIGHT));
+    }
+
+    @Test
+    void moveRightBlocked() {
+        int src[][] = new int[][] {
+            { 0, 0, 0, 4 },
+            { 0, 0, 0, 4 },
+            { 0, 0, 0, 4 },
+            { 0, 0, 0, 4 }
+        };
+
+        Board board = Board.of(src);
+
+        assertFalse(board.moveRight());
+    }
+
+    @Test
+    void moveLeftNotMerge() {
+        int src[][] = new int[][] {
+            { 0, 0, 0, 0 },
+            { 0, 4, 0, 0 },
+            { 0, 0, 2, 0 },
+            { 0, 0, 0, 0 }
+        };
+
+        int dest[][] = new int[][] {
+            { 0, 0, 0, 0 },
+            { 4, 0, 0, 0 },
+            { 2, 0, 0, 0 },
+            { 0, 0, 0, 0 }
+        };
+
+        Board board = Board.of(src);
+
+        assertTrue(board.moveLeft());
+        assertTrue(Arrays.deepEquals(valuesOf(board), dest));
+    }
+
+    @Test
+    void moveLeftMerge() {
+        int src[][] = new int[][] {
+            { 0, 0, 0, 0 },
+            { 0, 4, 4, 4 },
+            { 0, 4, 4, 0 },
+            { 0, 0, 0, 0 }
+        };
+
+        int dest[][] = new int[][] {
+            { 0, 0, 0, 0 },
+            { 8, 4, 0, 0 },
+            { 8, 0, 0, 0 },
+            { 0, 0, 0, 0 }
+        };
+
+        Board board = Board.of(src);
+
+        assertTrue(board.moveLeft());
+        assertTrue(Arrays.deepEquals(valuesOf(board), dest));
+    }
+
+    @Test
+    void moveLeftBlocked() {
+        int src[][] = new int[][] {
+            { 4, 0, 0, 0 },
+            { 4, 0, 0, 0 },
+            { 4, 0, 0, 0 },
+            { 4, 0, 0, 0 }
+        };
+
+        Board board = Board.of(src);
+
+        assertFalse(board.moveLeft());
+    }
+
+    @Test
+    void moveLeftMeta() {
+        int src[][] = new int[][] {
+            { 0, 0, 0, 0 },
+            { 0, 4, 4, 4 },
+            { 0, 4, 4, 0 },
+            { 0, 0, 0, 0 }
+        };
+
+        Board board1 = Board.of(src);
+        Board board2 = Board.of(src);
+
+        assertEquals(board1.moveLeft(), board2.move(Direction.LEFT));
+    }
+
+    @Test
+    void moveIllegalDirection() {
+        int src[][] = new int[][] {
+            { 0, 0, 0, 0 },
+            { 0, 4, 4, 4 },
+            { 0, 4, 4, 0 },
+            { 0, 0, 0, 0 }
+        };
+
+        Board board = Board.of(src);
+
+        assertThrows(NullPointerException.class, () -> board.move(null));
     }
 }
