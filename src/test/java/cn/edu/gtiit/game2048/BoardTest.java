@@ -726,16 +726,38 @@ class BoardTest {
         Random random = new Random() {
             @Override
             public int nextInt(int bound) {
-                return bound == 10 ? 9 : 0;
+                // Produce value for generating 4 if bound is 10
+                // otherwise the number is for indexing
+                return bound == 10 ? 10 : 0;
             }
         };
         Board board = Board.of(new int[][]{
-                {2, 0},
-                {4, 8}
+            {2, 0},
+            {4, 8}
         }, random);
 
         assertTrue(board.addRandomTile());
         assertEquals(4, board.getCell(0, 1).getValue());
+        assertEquals(0, board.getScore());
+    }
+
+    @Test
+    void addRandomTileCanAddA2ToAnEmptyCell() {
+        Random random = new Random() {
+            @Override
+            public int nextInt(int bound) {
+                // Produce value for generating 2 if bound is 10,
+                // otherwise the number is for indexing
+                return bound == 10 ? 2 : 0;
+            }
+        };
+        Board board = Board.of(new int[][]{
+            {2, 0},
+            {4, 8}
+        }, random);
+
+        assertTrue(board.addRandomTile());
+        assertEquals(2, board.getCell(0, 1).getValue());
         assertEquals(0, board.getScore());
     }
 
@@ -766,8 +788,8 @@ class BoardTest {
     @Test
     void losingBoardDetectsVerticalMergeInLastColumn() {
         Board board = Board.of(new int[][]{
-                {2, 4},
-                {8, 4}
+            {2, 4},
+            {8, 4}
         });
 
         assertFalse(board.isLosingBoard());
@@ -776,8 +798,8 @@ class BoardTest {
     @Test
     void toStringIncludesScoreGridAndPositionText() {
         Board board = Board.of(new int[][]{
-                {2, 0},
-                {0, 4}
+            {2, 0},
+            {0, 4}
         });
 
         String text = board.toString();
