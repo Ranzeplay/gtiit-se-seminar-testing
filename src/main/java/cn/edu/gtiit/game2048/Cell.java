@@ -85,7 +85,7 @@ public final class Cell {
      */
     public Cell mergeWith(Cell other) {
         if(other == null) throw new NullPointerException();
-        if(this.canMergeWith(other)) throw new IllegalArgumentException();
+        if(!this.canMergeWith(other)) throw new IllegalArgumentException();
         return new Cell(this.value * 2);
     }
 
