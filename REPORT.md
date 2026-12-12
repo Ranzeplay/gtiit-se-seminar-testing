@@ -1,6 +1,6 @@
 # Lab report: Testing and Debugging 2048
 
-Team members:
+Team members: Ranze Feng(999025166)<feng25285@gtiit.edu.cn>, Hongchen Zhao(999025752)<zhao25320@gtiit.edu.cn>
 
 ## 1. Metrics
 
