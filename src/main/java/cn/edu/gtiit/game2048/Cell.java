@@ -69,8 +69,8 @@ public final class Cell {
      * @throws NullPointerException if {@code other} is {@code null}
      */
     public boolean canMergeWith(Cell other) {
-        // TODO (Phase 1): implement this method as specified above.
-        throw new UnsupportedOperationException("TODO: Cell.canMergeWith");
+        if(other == null) throw new NullPointerException();
+        return other.value == this.value && this.value != 0;
     }
 
     /**
@@ -84,8 +84,9 @@ public final class Cell {
      *                                  or if the merged value does not fit in an {@code int}
      */
     public Cell mergeWith(Cell other) {
-        // TODO (Phase 1): implement this method as specified above.
-        throw new UnsupportedOperationException("TODO: Cell.mergeWith");
+        if(other == null) throw new NullPointerException();
+        if(this.canMergeWith(other)) throw new IllegalArgumentException();
+        return new Cell(this.value * 2);
     }
 
     /**
