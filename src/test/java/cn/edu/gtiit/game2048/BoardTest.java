@@ -155,8 +155,6 @@ class BoardTest {
         assertTrue(board.getEmptyPositions().isEmpty());
     }
 
-
-
     @Test
     void MoveInAllDirections() {
         Board board = Board.of(new int[][]{
@@ -199,5 +197,197 @@ class BoardTest {
                 {0, 0, 0, 0},
                 {0, 0, 0, 0},
                 {0, 0, 0, 1}}, valuesOf(board));
+    }
+
+    @Test
+    void fullBoard() {
+        int boardValues[][] = new int[][]{
+                {32, 2, 4, 8},
+                {16, 32, 64, 128},
+                {256, 512, 1024, 256},
+                {16, 32, 8, 4},
+        };
+
+        Board board = Board.of(boardValues);
+
+        assertTrue(board.isFull());
+        assertFalse(board.hasEmptyCells());
+    }
+
+    @Test
+    void notFullBoard() {
+        int boardValues[][] = new int[][]{
+                {32, 2, 4, 8},
+                {0, 32, 64, 128},
+                {256, 512, 1024, 256},
+                {16, 32, 0, 4},
+        };
+
+        Board board = Board.of(boardValues);
+
+        assertFalse(board.isFull());
+        assertTrue(board.hasEmptyCells());
+    }
+
+    @Test
+    void winningBoard() {
+        Board board = Board.of(new int[][] { {2048,0}, {0,0} });
+
+        assertTrue(board.isWinningBoard());
+        assertFalse(board.isLosingBoard());
+    }
+
+    @Test
+    void losingBoard() {
+        Board board = Board.of(new int[][] { {2,4}, {8,16} });
+
+        assertFalse(board.isWinningBoard());
+        assertTrue(board.isLosingBoard());
+    }
+
+    @Test
+    void setValidCell() {
+        Board board = Board.of(new int[][] { {2,4}, {8,16} });
+
+        assertDoesNotThrow(() -> board.setCell(0, 0, new Cell(8)));
+    }
+
+    @Test
+    void setCellAtNegativePosition() {
+        Board board = Board.of(new int[][] { {2,4}, {8,16} });
+
+        assertThrows(IndexOutOfBoundsException.class, () -> board.setCell(-1, 0, new Cell(8)));
+        assertThrows(IndexOutOfBoundsException.class, () -> board.setCell(0, -1, new Cell(8)));
+    }
+
+    @Test
+    void setCellAtPositiveOutboundedPosition() {
+        Board board = Board.of(new int[][] { {2,4}, {8,16} });
+
+        assertThrows(IndexOutOfBoundsException.class, () -> board.setCell(0, 5, new Cell(8)));
+        assertThrows(IndexOutOfBoundsException.class, () -> board.setCell(5, 0, new Cell(8)));
+    }
+
+    @Test
+    void setInvalidCell() {
+        Board board = Board.of(new int[][] { {2,4}, {8,16} });
+
+        assertThrows(IllegalArgumentException.class, () -> board.setCell(0, 0, null));
+    }
+
+    @Test
+    void getMaxValue() {
+        Board board = Board.of(new int[][] { {2,4}, {8,16} });
+
+        assertEquals(board.getMaxValue(), 16);
+    }
+
+    @Test
+    void defaultBoard() {
+        Board board = new Board();
+
+        assertEquals(board.getSize(), Board.DEFAULT_SIZE);
+    }
+
+    @Test
+    void negativeSizedBoard() {
+        assertThrows(IllegalArgumentException.class, () -> new Board(-4));
+    }
+
+    @Test
+    void zeroSizedBoard() {
+        assertThrows(IllegalArgumentException.class, () -> Board.of(new int[][] {}));
+    }
+
+    @Test
+    void inconsistentLengthRowBoard() {
+        assertThrows(IllegalArgumentException.class, () -> Board.of(new int[][] {{2,4}, {8}}));
+    }
+
+    @Test
+    void notLosingBoardWithVerticalMerge() {
+        Board board = Board.of(new int[][]{
+            {8, 16},
+            {8, 2}
+        });
+
+        assertFalse(board.isLosingBoard());
+    }
+
+    @Test
+    void notLosingBoardWithHorizontalMerge() {
+        Board board = Board.of(new int[][]{
+            {8, 8},
+            {4, 2}
+        });
+
+        assertFalse(board.isLosingBoard());
+    }
+
+    @Test
+    void failToAddRandomTileToFullBoard() {
+        Board board = Board.of(new int[][]{
+            {8, 4},
+            {4, 2}
+        });
+
+        assertFalse(board.addRandomTile());
+    }
+
+    @Test
+    void boardInequalityByNull() {
+        assertNotEquals(new Board(), null);
+    }
+
+    @Test
+    void boardIncomparability() {
+        assertNotEquals(new Board(), Boolean.TRUE);
+    }
+
+    @Test
+    void boardIdentity() {
+        Board board = new Board();
+        assertEquals(board, board);
+    }
+
+    @Test
+    void boardInequalityByDifferentSize() {
+        Board board4 = new Board(4);
+        Board board5 = new Board(5);
+        assertNotEquals(board4, board5);
+    }
+
+    @Test
+    void boardInequalityByDifferentValue() {
+        Board board1 = Board.of(new int[][]{
+            {8, 4},
+            {4, 2}
+        });
+        Board board2 = Board.of(new int[][]{
+            {4, 4},
+            {4, 2}
+        });
+        assertNotEquals(board1, board2);
+    }
+
+    @Test
+    void hashCodeEqualityByIdentity() {
+        Board board = new Board();
+        assertEquals(board.hashCode(), board.hashCode());
+    }
+
+    @Test
+    void hashCodeInequality() {
+        Board board1 = Board.of(new int[][]{
+            {8, 4},
+            {4, 2}
+        });
+
+        Board board2 = Board.of(new int[][]{
+            {8, 4},
+            {4, 2}
+        });
+
+        assertNotEquals(board1.hashCode(), board2.hashCode());
     }
 }
