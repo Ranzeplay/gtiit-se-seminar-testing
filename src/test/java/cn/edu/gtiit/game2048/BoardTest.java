@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import cn.edu.gtiit.game2048.Board.Direction;
 
 import java.util.Arrays;
+import java.util.Random;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -698,5 +699,91 @@ class BoardTest {
         Board board = Board.of(src);
 
         assertThrows(NullPointerException.class, () -> board.move(null));
+    }
+
+    @Test
+    void constructorRejectsZeroSize() {
+        assertThrows(IllegalArgumentException.class, () -> new Board(0));
+    }
+
+    @Test
+    void constructorRejectsNullRandom() {
+        assertThrows(NullPointerException.class, () -> new Board(4, null));
+    }
+
+    @Test
+    void oneByOneBoardAddsOnlyOneRandomTile() {
+        Board board = new Board(1, new Random(123));
+
+        assertTrue(board.isFull());
+        assertTrue(board.getEmptyPositions().isEmpty());
+        assertTrue(board.getMaxValue() == 2 || board.getMaxValue() == 4);
+        assertEquals(1, board.getSize());
+    }
+
+    @Test
+    void addRandomTileCanAddA4ToAnEmptyCell() {
+        Random random = new Random() {
+            @Override
+            public int nextInt(int bound) {
+                return bound == 10 ? 9 : 0;
+            }
+        };
+        Board board = Board.of(new int[][]{
+                {2, 0},
+                {4, 8}
+        }, random);
+
+        assertTrue(board.addRandomTile());
+        assertEquals(4, board.getCell(0, 1).getValue());
+        assertEquals(0, board.getScore());
+    }
+
+    @Test
+    void factoryRejectsNullValues() {
+        assertThrows(NullPointerException.class, () -> Board.of(null));
+        assertThrows(NullPointerException.class, () -> Board.of(null, new Random()));
+    }
+
+    @Test
+    void factoryRejectsNullRowAndNullRandom() {
+        int[][] nullRow = new int[1][];
+        assertThrows(NullPointerException.class, () -> Board.of(nullRow));
+        assertThrows(NullPointerException.class, () ->
+                Board.of(new int[][]{{2}}, null));
+    }
+
+    @Test
+    void getCellRejectsEveryOutOfBoundsSide() {
+        Board board = Board.of(new int[][]{{2, 4}, {8, 16}});
+
+        assertThrows(IndexOutOfBoundsException.class, () -> board.getCell(-1, 0));
+        assertThrows(IndexOutOfBoundsException.class, () -> board.getCell(0, -1));
+        assertThrows(IndexOutOfBoundsException.class, () -> board.getCell(2, 0));
+        assertThrows(IndexOutOfBoundsException.class, () -> board.getCell(0, 2));
+    }
+
+    @Test
+    void losingBoardDetectsVerticalMergeInLastColumn() {
+        Board board = Board.of(new int[][]{
+                {2, 4},
+                {8, 4}
+        });
+
+        assertFalse(board.isLosingBoard());
+    }
+
+    @Test
+    void toStringIncludesScoreGridAndPositionText() {
+        Board board = Board.of(new int[][]{
+                {2, 0},
+                {0, 4}
+        });
+
+        String text = board.toString();
+        assertTrue(text.startsWith("Score: 0"));
+        assertTrue(text.contains("     2"));
+        assertTrue(text.contains("     4"));
+        assertEquals("(1, 2)", new Board.Position(1, 2).toString());
     }
 }
