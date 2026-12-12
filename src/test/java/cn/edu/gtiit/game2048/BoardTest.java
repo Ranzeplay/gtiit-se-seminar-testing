@@ -808,4 +808,46 @@ class BoardTest {
         assertTrue(text.contains("     4"));
         assertEquals("(1, 2)", new Board.Position(1, 2).toString());
     }
+
+    @Test
+    void moveLeftWithoutMergingLeftmostCell() {
+        int src[][] = new int[][] {
+            { 0, 0, 0, 0 },
+            { 2, 4, 4, 0 },
+            { 0, 0, 0, 0 },
+            { 0, 0, 0, 0 }
+        };
+
+        Board board = Board.of(src);
+
+        assertTrue(board.moveLeft());
+    }
+
+    @Test
+    void moveRightWithoutMergingRightmostCell() {
+        int src[][] = new int[][] {
+            { 0, 0, 0, 0 },
+            { 0, 4, 4, 2 },
+            { 0, 0, 0, 0 },
+            { 0, 0, 0, 0 }
+        };
+
+        Board board = Board.of(src);
+
+        assertTrue(board.moveRight());
+    }
+
+    @Test
+    void moveDownWithMergingAtBottom() {
+        int src[][] = new int[][] {
+            { 0, 2, 0, 0 },
+            { 0, 4, 0, 0 },
+            { 0, 4, 0, 0 },
+            { 0, 0, 0, 0 }
+        };
+
+        Board board = Board.of(src);
+
+        assertTrue(board.moveDown());
+    }
 }
