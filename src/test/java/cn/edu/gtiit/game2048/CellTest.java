@@ -120,6 +120,11 @@ class CellTest {
     }
 
     @Test
+    void cellIncomparability() {
+        assertNotEquals(new Cell(2), Boolean.FALSE);
+    }
+
+    @Test
     void legalMerge() {
         Cell c1 = new Cell(2);
         Cell c2 = new Cell(2);
