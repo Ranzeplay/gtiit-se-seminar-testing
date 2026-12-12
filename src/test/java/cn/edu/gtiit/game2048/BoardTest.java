@@ -110,13 +110,13 @@ class BoardTest {
 
     @Test
     void getScore() {
-        Board board = new Board(4);
+        Board board = new Board(4, new Random(20));
         assertEquals(0, board.getScore());
     }
 
     @Test
     void getCell() {
-        Board board = new Board(4);
+        Board board = new Board(4, new Random(20));
         assertEquals(0, board.getCell(0, 0).getValue());
         assertEquals(0, board.getCell(3, 3).getValue());
     }
@@ -124,7 +124,7 @@ class BoardTest {
     @Test
     void setCell()
     {
-        Board board = new Board(4);
+        Board board = new Board(4, new Random(20));
         board.setCell(0, 0, new Cell(2));
         assertEquals(2, board.getCell(0, 0).getValue());
     }
