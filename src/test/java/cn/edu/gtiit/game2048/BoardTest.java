@@ -872,4 +872,25 @@ class BoardTest {
 
         assertTrue(board.moveDown());
     }
+
+    @Test
+    void validatePosition() {
+        Board board = new Board(4);
+
+        assertDoesNotThrow(() -> board.getCell(2, 2));
+        assertDoesNotThrow(() -> board.getCell(0, 0));
+        assertDoesNotThrow(() -> board.getCell(0, 3));
+        assertDoesNotThrow(() -> board.getCell(3, 3));
+        assertDoesNotThrow(() -> board.getCell(3, 0));
+
+        assertThrows(IndexOutOfBoundsException.class, () -> board.getCell(-1, 0));
+        assertThrows(IndexOutOfBoundsException.class, () -> board.getCell(0, 4));
+        assertThrows(IndexOutOfBoundsException.class, () -> board.getCell(4, 0));
+        assertThrows(IndexOutOfBoundsException.class, () -> board.getCell(0, -1));
+        assertThrows(IndexOutOfBoundsException.class, () -> board.getCell(4, -1));
+        assertThrows(IndexOutOfBoundsException.class, () -> board.getCell(4, 4));
+        assertThrows(IndexOutOfBoundsException.class, () -> board.getCell(-1, -1));
+        assertThrows(IndexOutOfBoundsException.class, () -> board.getCell(-1, 4));
+        assertThrows(IndexOutOfBoundsException.class, () -> board.getCell(3, 4));
+    }
 }
