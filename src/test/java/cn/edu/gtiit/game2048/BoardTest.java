@@ -901,4 +901,41 @@ class BoardTest {
         assertThrows(IndexOutOfBoundsException.class, () -> board.getCell(-1, 4));
         assertThrows(IndexOutOfBoundsException.class, () -> board.getCell(3, 4));
     }
+
+    @Test
+    void CheckValueAfterMove() {
+        Board board = Board.of(new int[][]{
+            {2, 0},
+            {2, 0}
+        });
+
+        assertTrue(board.moveDown());
+        assertEquals(4, board.getCell(1, 0).getValue());
+        assertEquals(4, board.getScore());
+
+        Board board2 = Board.of(new int[][]{
+            {2, 0},
+            {2, 0}
+        });
+
+        assertTrue(board2.moveUp());
+        assertEquals(4, board2.getCell(0, 0).getValue());
+        assertEquals(4, board2.getScore());
+
+        Board board3 = Board.of(new int[][]{
+            {2, 2},
+            {0, 0}
+        });
+        assertTrue(board3.moveLeft());
+        assertEquals(4, board3.getCell(0, 0).getValue());
+        assertEquals(4, board3.getScore());
+
+        Board board4 = Board.of(new int[][]{
+            {2, 2},
+            {0, 0}
+        });
+        assertTrue(board4.moveRight());
+        assertEquals(4, board4.getCell(0, 1).getValue());
+        assertEquals(4, board4.getScore());
+    }
 }

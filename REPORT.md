@@ -21,6 +21,7 @@ Fill in one row per stage. Use the figures for `Cell` and `Board` (the reports e
 | #2 |Board constructor should not accept zero-sized board |`Board` constructor with `size` |`BoardTest.constructorRejectsZeroSize` |Find the specification. |
 | #3 |Moving cells without merge does not treat as a successful move |All `move*` methods in `Board` |`BoardTest.minimumBoardWithoutMerge` and `moveLeftNotMerge` and other non-merge directions |Find the root cause since it is a reference issue between boards, this behavior is not the root cause. |
 | #4 |Copy constructor does not copy every cell in the grid of the board |Copy constructor of `Board` |`TestBoard.copyConstructor` |Find out why the cells are identical between previous and current board. |
+| #5 |`moveRight()` adds only one source tile's value to the score when two tiles merge. |`Board.moveRight()` |`BoardTest.CheckValueAfterMove` |The merged tile was correct, but the score was `2` instead of `4`; comparing the score update with the other movement methods revealed that it added the original tile value rather than the merged value. |
 
 ## 3. Surviving mutants
 
@@ -28,7 +29,9 @@ Fill in one row per stage. Use the figures for `Cell` and `Board` (the reports e
 |---|---|---|---|---|
 | `Cell` | 39 | Changed conditional boundary: `value > 0` to `value >= 0` | Equivalent | When `value == 0`, the subsequent modulo check is false, so this mutation does not change observable behavior and cannot be killed by a test. |
 | `Board` | 252 | Changed conditional boundary: `row >= size` to `row > size` | Killed by a new test | `setCellAtPositiveOutboundedPosition` checks `row == board.getSize()` and requires the exact `IndexOutOfBoundsException`; the mutation instead causes an `ArrayIndexOutOfBoundsException`. |
-| `Board` | 252 | Changed conditional boundary: `col >= size` to `col > size` | Killed by a new test | `setCellAtPositiveOutboundedPosition` checks `col == board.getSize()` and requires the exact `IndexOutOfBoundsException`; the mutation instead causes an `ArrayIndexOutOfBoundsException`. |
+| `Board` | 425 ，471，510，556 | Changed conditional boundary: `merged.size() < size` to `merged.size() <= size` | Equivalent | The mutation adds one extra empty cell when the list is already full, but only the first `size` elements are written back, so observable behavior is unchanged. |
+
+The `moveRight()` scoring bug in Issue #5 was exposed by a direct score assertion in `CheckValueAfterMove` and has been fixed. It is separate from the surviving mutants listed above.
 
 ## 4. Reflection
 
