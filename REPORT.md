@@ -30,6 +30,7 @@ Fill in one row per stage. Use the figures for `Cell` and `Board` (the reports e
 | `Cell` | 39 | Changed conditional boundary: `value > 0` to `value >= 0` | Equivalent | When `value == 0`, the subsequent modulo check is false, so this mutation does not change observable behavior and cannot be killed by a test. |
 | `Board` | 252 | Changed conditional boundary: `row >= size` to `row > size` | Killed by a new test | `setCellAtPositiveOutboundedPosition` checks `row == board.getSize()` and requires the exact `IndexOutOfBoundsException`; the mutation instead causes an `ArrayIndexOutOfBoundsException`. |
 | `Board` | 425 ，471，510，556 | Changed conditional boundary: `merged.size() < size` to `merged.size() <= size` | Equivalent | The mutation adds one extra empty cell when the list is already full, but only the first `size` elements are written back, so observable behavior is unchanged. |
+| `Board` | 225 | Removed call | Equivalent | Access to element out of bound throws `ArrayIndexOutOfBoundsException`, which is the same as in `validatePosition` since the size of grid and the size recorded in `Board` are equal. |
 
 The `moveRight()` scoring bug in Issue #5 was exposed by a direct score assertion in `CheckValueAfterMove` and has been fixed. It is separate from the surviving mutants listed above.
 
