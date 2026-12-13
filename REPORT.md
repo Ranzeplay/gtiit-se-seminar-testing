@@ -32,6 +32,7 @@ Fill in one row per stage. Use the figures for `Cell` and `Board` (the reports e
 | `Board` | 252 | Changed conditional boundary: `row >= size` to `row > size` | Killed by a new test | `setCellAtPositiveOutboundedPosition` checks `row == board.getSize()` and requires the exact `IndexOutOfBoundsException`; the mutation instead causes an `ArrayIndexOutOfBoundsException`. |
 | `Board` | 425 ，471，510，556 | Changed conditional boundary: `merged.size() < size` to `merged.size() <= size` | Equivalent | The mutation adds one extra empty cell when the list is already full, but only the first `size` elements are written back, so observable behavior is unchanged. |
 | `Board` | 225 | Removed call | Equivalent | Access to element out of bound throws `ArrayIndexOutOfBoundsException`, which is the same as in `validatePosition` since the size of grid and the size recorded in `Board` are equal. |
+| `Board` | 582 | Removed call | Killed by a new test | Conversion between `HashSet` and `ArrayList` is not consistent between different modification operation and order, so sorting into a deterministic order is necessary to keep consistency between different board of the same random generator. We use a managed random generator to observe that the order is sorted and the order of tile is picked in a consistent way in `addRandomTile`. |
 
 The `moveRight()` scoring bug in Issue #5 was exposed by a direct score assertion in `CheckValueAfterMove` and has been fixed. It is separate from the surviving mutants listed above.
 
