@@ -17,7 +17,7 @@ Fill in one row per stage. Use the figures for `Cell` and `Board` (the reports e
 
 | Issue | Summary | Class and method | Found by (test) | Hardest part of locating it |
 |---|---|---|---|---|
-| #1 | | | | |
+| #1 | `isLosingBoard()` does not correctly check the last column. | `Board.isLosingBoard()` | `losingBoardDetectsVerticalMergeInLastColumn` | Identifying that the loop stopped at `c < size - 1`, so it never checked the last column. |
 
 ## 3. Surviving mutants
 
