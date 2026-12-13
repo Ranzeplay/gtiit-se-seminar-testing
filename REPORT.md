@@ -26,7 +26,7 @@ Fill in one row per stage. Use the figures for `Cell` and `Board` (the reports e
 
 | Class | Line | Mutation (as reported by PIT) | Killed by a new test, or equivalent? | Explanation |
 |---|---|---|---|---|
-| | | | | |
+| `Cell` | 39 | Changed conditional boundary: `value > 0` to `value >= 0` | Equivalent | When `value == 0`, the subsequent modulo check is false, so this mutation does not change observable behavior and cannot be killed by a test. |
 
 ## 4. Reflection
 
