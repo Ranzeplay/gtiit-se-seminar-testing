@@ -270,6 +270,10 @@ class BoardTest {
 
         assertThrows(IndexOutOfBoundsException.class, () -> board.setCell(0, 5, new Cell(8)));
         assertThrows(IndexOutOfBoundsException.class, () -> board.setCell(5, 0, new Cell(8)));
+        assertThrowsExactly(IndexOutOfBoundsException.class,
+                () -> board.setCell(board.getSize(), 0, new Cell(8)));
+        assertThrowsExactly(IndexOutOfBoundsException.class,
+                () -> board.setCell(0, board.getSize(), new Cell(8)));
     }
 
     @Test
