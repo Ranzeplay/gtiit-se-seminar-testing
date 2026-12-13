@@ -177,9 +177,9 @@ class BoardTest {
         }, valuesOf(board));
         assertEquals(4, board.getScore());
 
-        assertFalse(board.moveRight());
+        assertTrue(board.moveRight());
         assertArrayEquals(new int[][]{
-                {4, 0, 0, 0},
+                {0, 0, 0, 4},
                 {0, 0, 0, 0},
                 {0, 0, 0, 0},
                 {0, 0, 0, 0},
@@ -188,19 +188,19 @@ class BoardTest {
 
         assertFalse(board.moveUp());
         assertArrayEquals(new int[][]{
-                {4, 0, 0, 0},
+                {0, 0, 0, 4},
                 {0, 0, 0, 0},
                 {0, 0, 0, 0},
                 {0, 0, 0, 0},
         }, valuesOf(board));
         assertEquals(4, board.getScore());
 
-        assertFalse(board.moveDown());
+        assertTrue(board.moveDown());
         assertArrayEquals(new int[][]{
-                {4, 0, 0, 0},
                 {0, 0, 0, 0},
                 {0, 0, 0, 0},
-                {0, 0, 0, 1}}, valuesOf(board));
+                {0, 0, 0, 0},
+                {0, 0, 0, 4}}, valuesOf(board));
     }
 
     @Test
