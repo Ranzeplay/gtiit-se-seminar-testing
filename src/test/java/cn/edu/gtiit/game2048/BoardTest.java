@@ -451,6 +451,7 @@ class BoardTest {
         Board board = Board.of(src);
 
         assertFalse(board.moveUp());
+        assertFalse(board.move(Direction.UP));
     }
 
     @Test
@@ -524,6 +525,7 @@ class BoardTest {
         Board board = Board.of(src);
 
         assertFalse(board.moveDown());
+        assertFalse(board.move(Direction.DOWN));
     }
 
     @Test
@@ -612,6 +614,7 @@ class BoardTest {
         Board board = Board.of(src);
 
         assertFalse(board.moveRight());
+        assertFalse(board.move(Direction.RIGHT));
     }
 
     @Test
@@ -670,6 +673,7 @@ class BoardTest {
         Board board = Board.of(src);
 
         assertFalse(board.moveLeft());
+        assertFalse(board.move(Direction.LEFT));
     }
 
     @Test
