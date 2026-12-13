@@ -126,4 +126,9 @@ public final class Cell {
     public String toString() {
         return isEmpty() ? "." : String.valueOf(value);
     }
+
+    @Override
+    public Cell clone() {
+        return new Cell(value);
+    }
 }
