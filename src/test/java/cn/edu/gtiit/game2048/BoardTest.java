@@ -850,4 +850,26 @@ class BoardTest {
 
         assertTrue(board.moveDown());
     }
+
+    @Test
+    void copyConstructor() {
+        Board board = Board.of(new int[][]{{2, 0}, {0, 0}});
+        Board copy = new Board(board);
+
+        board.moveDown();
+
+        assertNotEquals(board.getCell(0, 0), copy.getCell(0, 0));
+    }
+
+    @Test
+    void minimumBoardWithoutMerge() {
+        int src[][] = new int[][] {
+            { 0, 2 },
+            { 0, 0 }
+        };
+
+        Board board = Board.of(src);
+
+        assertTrue(board.moveDown());
+    }
 }
