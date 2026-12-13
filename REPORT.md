@@ -36,8 +36,14 @@ Answer briefly.
 
 1. Which bugs did your first test suite (`tests-v1`) find, and which ones did you find only later? What made
    the difference?
+
+Bugs recorded in issues #1 to #4 are all found in `test-v1`.
+
 2. Did any bug survive a test suite with high coverage? Why could the suite execute the faulty code without
    failing?
+
+Yes. The test suites does not work really well in revealing bugs in boundary conditions.
+
 3. Which bug was hardest to debug? How did the debugger help (or not)?
 
 The one with the copy constructor and clone of objects (issue #4). The debugger helps tracing shared references between objects.
