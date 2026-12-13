@@ -4,8 +4,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import cn.edu.gtiit.game2048.Board.Direction;
+import cn.edu.gtiit.game2048.Board.Position;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Random;
 import java.util.Set;
 
@@ -937,5 +940,35 @@ class BoardTest {
         assertTrue(board4.moveRight());
         assertEquals(4, board4.getCell(0, 1).getValue());
         assertEquals(4, board4.getScore());
+    }
+
+    class ConsistentRandom extends Random {
+        @Override
+        public int nextInt(int bound) {
+            return bound == 10 ? 9 : 2;
+        }
+    }
+
+    @Test
+    void consistentCellSelection() {
+        Board b1 = Board.of(new int[][] {
+            { 16, 32, 64, 128 },
+            { 16, 32, 0, 128 },
+            { 16, 0, 0, 128 },
+            { 16, 32, 64, 128 },
+        }, new ConsistentRandom());
+
+        Board b2 = Board.of(new int[][] {
+            { 16, 0, 64, 128 },
+            { 16, 32, 0, 64 },
+            { 16, 32, 0, 128 },
+            { 16, 32, 64, 128 },
+        }, new ConsistentRandom());
+
+        assertTrue(b1.addRandomTile());
+        assertTrue(b2.addRandomTile());
+
+        assertEquals(b1.getCell(2, 2).getValue(), 4);
+        assertEquals(b2.getCell(2, 2).getValue(), 4);
     }
 }
