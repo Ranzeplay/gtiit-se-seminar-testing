@@ -734,9 +734,9 @@ class BoardTest {
         Random random = new Random() {
             @Override
             public int nextInt(int bound) {
-                // Produce value for generating 4 if bound is 10
+                // Produce the boundary value for generating 4 if bound is 10
                 // otherwise the number is for indexing
-                return bound == 10 ? 10 : 0;
+                return bound == 10 ? 9 : 0;
             }
         };
         Board board = Board.of(new int[][]{

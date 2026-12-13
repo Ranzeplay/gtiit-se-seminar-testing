@@ -22,6 +22,7 @@ Fill in one row per stage. Use the figures for `Cell` and `Board` (the reports e
 | #3 |Moving cells without merge does not treat as a successful move |All `move*` methods in `Board` |`BoardTest.minimumBoardWithoutMerge` and `moveLeftNotMerge` and other non-merge directions |Find the root cause since it is a reference issue between boards, this behavior is not the root cause. |
 | #4 |Copy constructor does not copy every cell in the grid of the board |Copy constructor of `Board` |`TestBoard.copyConstructor` |Find out why the cells are identical between previous and current board. |
 | #5 |`moveRight()` adds only one source tile's value to the score when two tiles merge. |`Board.moveRight()` |`BoardTest.CheckValueAfterMove` |The merged tile was correct, but the score was `2` instead of `4`; comparing the score update with the other movement methods revealed that it added the original tile value rather than the merged value. |
+| #6 |`addRandomTile()` never generates a tile with value 4 because `nextInt(10)` cannot return a value greater than 9. |`Board.addRandomTile()` |`BoardTest.addRandomTileCanAddA4ToAnEmptyCell` |The test's fake `Random` returned 10, outside the contract of `nextInt(10)`, which masked the bug. Using the valid boundary value 9 exposed it. |
 
 ## 3. Surviving mutants
 
@@ -41,15 +42,17 @@ Answer briefly.
 1. Which bugs did your first test suite (`tests-v1`) find, and which ones did you find only later? What made
    the difference?
 
-Bugs recorded in issues #1 to #4 are all found in `test-v1`.
+Bugs recorded in issues #1 to #4 are all found in `test-v1`. The random-tile probability bug was identified later while reviewing the deterministic test: its fake `Random` returned 10 for `nextInt(10)`, even though the valid range is 0 through 9. Correcting the test to use 9 exposed the faulty boundary condition.
 
 2. Did any bug survive a test suite with high coverage? Why could the suite execute the faulty code without
    failing?
 
-Yes. The test suites does not work really well in revealing bugs in boundary conditions.
+Yes. The random-tile bug survived because the test used an invalid `nextInt(10)` result, 10, so it did not test the actual upper boundary of the valid range. This shows that deterministic test doubles must respect the API contract.
 
 3. Which bug was hardest to debug? How did the debugger help (or not)?
 
 The one with the copy constructor and clone of objects (issue #4). The debugger helps tracing shared references between objects.
 
 4. Which kinds of tests or test-design techniques would you use first next time?
+
+I would use boundary-value tests with valid inputs at the edges of an API's range. For `nextInt(10)`, the boundary values are 0 and 9, not 10. I would also check the resulting tile values directly and use repeated trials only when validating probability distributions.
