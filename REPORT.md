@@ -10,8 +10,8 @@ Fill in one row per stage. Use the figures for `Cell` and `Board` (the reports e
 |---|---|---|---|---|---|
 | Baseline (`tests-v1`) |83/91 |100%/100% |99%/97% | n/a | n/a |
 | After improving coverage (`tests-v2`) |88/95 |100%/100% |99%/99% | n/a | n/a |
-| After fixing bugs (`fixed`) |97/97 |100%/100% |99%/99% | | |
-| Final (`final`) | | | | | |
+| After fixing bugs (`fixed`) |97/97 |100%/100% |99%/99% |96% |91% |
+| Final (`final`) |100/100 |100%/100% |99%/99% |96% |97% |
 
 ## 2. Bugs found
 
