@@ -18,6 +18,9 @@ Fill in one row per stage. Use the figures for `Cell` and `Board` (the reports e
 | Issue | Summary | Class and method | Found by (test) | Hardest part of locating it |
 |---|---|---|---|---|
 | #1 | `isLosingBoard()` does not correctly check the last column. | `Board.isLosingBoard()` | `losingBoardDetectsVerticalMergeInLastColumn` | Identifying that the loop stopped at `c < size - 1`, so it never checked the last column. |
+| #2 |Board constructor should not accept zero-sized board |`Board` constructor with `size` |`BoardTest.constructorRejectsZeroSize` |Find the specification. |
+| #3 |Moving cells without merge does not treat as a successful move |All `move*` methods in `Board` |`BoardTest.minimumBoardWithoutMerge` and `moveLeftNotMerge` and other non-merge directions |Find the root cause since it is a reference issue between boards, this behavior is not the root cause. |
+| #4 |Copy constructor does not copy every cell in the grid of the board |Copy constructor of `Board` |`TestBoard.copyConstructor` |Find out why the cells are identical between previous and current board. |
 
 ## 3. Surviving mutants
 
@@ -34,4 +37,7 @@ Answer briefly.
 2. Did any bug survive a test suite with high coverage? Why could the suite execute the faulty code without
    failing?
 3. Which bug was hardest to debug? How did the debugger help (or not)?
+
+The one with the copy constructor and clone of objects (issue #4). The debugger helps tracing shared references between objects.
+
 4. Which kinds of tests or test-design techniques would you use first next time?
