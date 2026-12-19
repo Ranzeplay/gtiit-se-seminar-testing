@@ -537,6 +537,7 @@ public final class Board {
                     Cell mergedCell = tiles.get(i).mergeWith(tiles.get(i + 1));
                     merged.add(mergedCell);
                     score += mergedCell.getValue();
+                    maxValue = Math.max(maxValue, mergedCell.getValue());
                     emptyCount++;
                     i += 2;
                 } else {

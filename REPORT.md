@@ -157,16 +157,16 @@ What the generators produce, measured on 1,000 values (add the categories you co
 
 | Class | Property | Kind (invariant, postcondition, metamorphic, consistency, sequences, ...) | Bugs it revealed |
 |---|---|---|---|
-| | | | |
+| `Board` | [`movesKeepTheSumOfTheTiles` (provided sample)](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L26) | Tile-sum preservation and representation invariant after a move | The sum stayed constant, but `repOK()` detected a stale maximum after a rightward merge. |
 
 ## 5. Bugs found
 
 | Issue | Summary | Class and method | Found by (Randoop, property, unit test) | Regression test |
 |---|---|---|---|---|
-| [Bug report](reports/board-equals.md) | Comparing a board with an object of another type threw `ClassCastException`. | [`Board.equals`](src/main/java/cn/edu/gtiit/game2048/Board.java#L735) | Randoop v1 exception review and Lab 1 unit test | [`BoardTest.boardIncomparability`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L354) |
-| [Bug report](reports/board-add-random-tile.md) | Tile placement excluded the last empty cell and threw `IllegalArgumentException` when it was the only one left. | [`Board.addRandomTile`](src/main/java/cn/edu/gtiit/game2048/Board.java#L666) | Randoop v1 exception review and unit tests | [`oneByOneBoardAddsOnlyOneRandomTile`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L726), [`addRandomTileCanSelectLastEmptyPosition`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L1040) |
-| [Bug report](reports/board-copy-constructor.md) | Copying a non-empty board left `maxValue` at 0. | [`Board(Board)`](src/main/java/cn/edu/gtiit/game2048/Board.java#L173) | All five Randoop v2 error tests and a unit test | [`BoardTest.repOKAcceptsCopyOfNonEmptyBoard`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L996) |
-| Pending | A rightward merge can leave `maxValue` below the new maximum. | [`Board.moveRight`](src/main/java/cn/edu/gtiit/game2048/Board.java#L516) | [Sample property `movesKeepTheSumOfTheTiles`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L30) | Reduced example below. JUnit test pending. |
+| [#7](https://github.com/Ranzeplay/gtiit-se-seminar-testing/issues/7) | Comparing a board with an object of another type threw `ClassCastException`. | [`Board.equals`](src/main/java/cn/edu/gtiit/game2048/Board.java#L735) | Randoop v1 exception review and Lab 1 unit test | [`BoardTest.boardIncomparability`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L354) |
+| [#8](https://github.com/Ranzeplay/gtiit-se-seminar-testing/issues/8) | Tile placement excluded the last empty cell and threw `IllegalArgumentException` when it was the only one left. | [`Board.addRandomTile`](src/main/java/cn/edu/gtiit/game2048/Board.java#L666) | Randoop v1 exception review and unit tests | [`oneByOneBoardAddsOnlyOneRandomTile`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L726), [`addRandomTileCanSelectLastEmptyPosition`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L1040) |
+| [#9](https://github.com/Ranzeplay/gtiit-se-seminar-testing/issues/9) | Copying a non-empty board left `maxValue` at 0. | [`Board(Board)`](src/main/java/cn/edu/gtiit/game2048/Board.java#L173) | All five Randoop v2 error tests and a unit test | [`BoardTest.repOKAcceptsCopyOfNonEmptyBoard`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L996) |
+| [Bug report](reports/board-move-right.md) | A rightward merge left `maxValue` below the new maximum. | [`Board.moveRight`](src/main/java/cn/edu/gtiit/game2048/Board.java#L517) | JUnit-Quickcheck, [`movesKeepTheSumOfTheTiles`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L30) | [Reduced JUnit example](reports/board-move-right.md#steps-to-reproduce) |
 
 **Cross-type equality.** [Phase 1 `RegressionTest0.test008`](https://github.com/Ranzeplay/gtiit-se-seminar-testing/blob/51a8bb2641e3865d9d72aa4af8c6fa3b41be526d/src/randoop/java/randoopTests/RegressionTest0.java#L102)
 reduces to `new Board(2, -1L).equals((short) 100)`. The original cast of the boxed `Short`
@@ -185,11 +185,13 @@ returned 2 because it scanned the grid. The [one-line fix](src/main/java/cn/edu/
 copies `other.maxValue`. The reduced JUnit test and all five Randoop v2 error tests
 failed on `48650de` and passed with the fix.
 
-**Rightward merge.** The sample property generated a right move that merged two 16s into 32.
-The tile sum stayed at 88, so the sum assertion passed. The subsequent `repOK()` assertion
-failed because the cached maximum was still 16. A 2 × 2 board with rows `[2, 2]` and
-`[0, 0]` reproduces the problem. After `moveRight()`, the top row is `[0, 4]` and the
-score is 4. The merge updates the score and empty count but leaves `maxValue` at 2.
+**Rightward merge.** In a Phase 2 run, JUnit-Quickcheck generated a right move that merged
+two 16s into 32. The tile sum stayed at 88, so the sum assertion passed. The next assertion,
+`board.repOK()`, failed because the cached maximum was still 16. We reduced the input to
+a 2 × 2 board with rows `[2, 2]` and `[0, 0]`. After the move, the debugger showed a score
+of 4 and three empty cells, but `maxValue` was 2 while `actualMaxValue` was 4. The
+[fix](src/main/java/cn/edu/gtiit/game2048/Board.java#L540) updates the maximum on each merge.
+The reduced example and both previously failing Quickcheck inputs passed with this change.
 
 ## 6. Which technique found which bug
 
