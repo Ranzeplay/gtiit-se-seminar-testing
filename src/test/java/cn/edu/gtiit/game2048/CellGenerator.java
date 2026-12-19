@@ -1,5 +1,7 @@
 package cn.edu.gtiit.game2048;
 
+import java.util.stream.IntStream;
+
 import com.pholser.junit.quickcheck.generator.GenerationStatus;
 import com.pholser.junit.quickcheck.generator.Generator;
 import com.pholser.junit.quickcheck.random.SourceOfRandomness;
@@ -18,9 +20,13 @@ public class CellGenerator extends Generator<Cell> {
 
     @Override
     public Cell generate(SourceOfRandomness random, GenerationStatus status) {
-        if (random.nextInt(0, 4) == 0) {
-            return Cell.EMPTY;
-        }
-        return new Cell(1 << random.nextInt(1, 11));
+        int[] probability = new int[] {6, 11, 15, 18, 20, 21, 22, 24, 27, 31, 36, 42};
+        int rnd = random.nextInt(0, 41);
+        int exp = IntStream.range(0, probability.length)
+            .filter(i -> rnd <= probability[i] && rnd < probability[i])
+            .findFirst()
+            .orElse(11);
+
+        return exp == 0 ? Cell.EMPTY : new Cell(1 << exp);
     }
 }
