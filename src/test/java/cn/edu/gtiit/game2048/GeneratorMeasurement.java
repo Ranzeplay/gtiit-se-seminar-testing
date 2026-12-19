@@ -4,11 +4,10 @@ import org.junit.jupiter.api.Test;
 
 import com.pholser.junit.quickcheck.random.SourceOfRandomness;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
@@ -40,23 +39,37 @@ public class GeneratorMeasurement {
 		SourceOfRandomness random = new SourceOfRandomness(new Random(RANDOM_SEED));
 
 		HashMap<Integer, Integer> largestTile = new HashMap<>();
-		HashMap<Integer, Integer> tileCount = new HashMap<>();
+		HashMap<Integer, Integer> emptyTileCount = new HashMap<>();
+		HashMap<Integer, Integer> nWayMovable = new HashMap<>();
 
 		for (int i = 0; i < SAMPLE_COUNT; i++) {
 			Grid grid = generator.generate(random, null);
+			Board board = Board.of(grid.cells());
 			
-			int max =  Stream.of(grid.cells()).flatMapToInt(Arrays::stream).max().getAsInt();
-			incrementKey(largestTile, max);
+			incrementKey(largestTile, board.getMaxValue());
+			incrementKey(emptyTileCount, board.getEmptyPositions().size());
 
-			int tiles = (int) Stream.of(grid.cells()).flatMapToInt(Arrays::stream).filter(k -> k != 0).count();
-			incrementKey(tileCount, tiles);
+			boolean[] movable = new boolean[] {
+				new Board(board).moveRight(),
+				new Board(board).moveLeft(),
+				new Board(board).moveUp(),
+				new Board(board).moveDown()
+			};
+			int tCount = 0;
+			for (boolean b : movable) {
+				tCount += b ? 1 : 0;
+			}
+			incrementKey(nWayMovable, tCount);
 		}
 
 		System.out.println("Distribution of largest tiles");
 		displayCounter(largestTile, SAMPLE_COUNT);
 
-		System.out.println("Distribution of number of tiles");
-		displayCounter(tileCount, SAMPLE_COUNT);
+		System.out.println("Distribution of number of empty tiles");
+		displayCounter(emptyTileCount, SAMPLE_COUNT);
+
+		System.out.println("Distribution of ways to move");
+		displayCounter(nWayMovable, SAMPLE_COUNT);
 	}
 
 	private static <T> void incrementKey(Map<T, Integer> map, T key) {
@@ -68,9 +81,9 @@ public class GeneratorMeasurement {
 				.stream()
 				.sorted()
 				.forEach(k -> System.out.printf(
-						"%s\t%d\t%.2f\n",
+						"%s\t%d\t%.1f%%\n",
 						String.valueOf(k),
 						map.getOrDefault(k, 0),
-						(double) map.getOrDefault(k, 0) / (double) SAMPLE_COUNT));
+						(double) map.getOrDefault(k, 0) / (double) SAMPLE_COUNT * 100));
 	}
 }
