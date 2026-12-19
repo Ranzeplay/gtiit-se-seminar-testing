@@ -146,12 +146,12 @@ a non-empty board failed.
 
 What the generators produce, measured on 1,000 values (add the categories you counted):
 
-| Generator | Version | Sizes | Full grids | Grids with two equal neighbours | Largest tile seen | ... |
+| Generator | Version | Sizes | Full grids | Grids with two equal neighbours | Largest tile seen | 4 ways to move |
 |---|---|---|---|---|---|---|
-| `GridGenerator` | sample | | | | | |
+| `GridGenerator` | sample | 4| 35| 994| 16| 992|
 | `GridGenerator` | yours | | | | | |
-| `CellGenerator` | sample | n/a | n/a | n/a | | |
-| `CellGenerator` | yours | n/a | n/a | n/a | | |
+| `CellGenerator` | sample | n/a | n/a | n/a |2048 | n/a|
+| `CellGenerator` | yours | n/a | n/a | n/a | | n/a|
 
 ## 4. Properties
 
