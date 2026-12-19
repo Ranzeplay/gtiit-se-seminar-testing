@@ -144,20 +144,108 @@ a non-empty board failed.
 
 ## 3. Generators
 
-What the generators produce, measured on 1,000 values (add the categories you counted):
+Run `mvn -Dtest=GeneratorMeasurement test` to reproduce the sample and revised columns.
+[GeneratorMeasurement](src/test/java/cn/edu/gtiit/game2048/GeneratorMeasurement.java)
+starts a fresh `SourceOfRandomness(new Random(42))` for each generator and draws 1,000 inputs.
+The sample replays `randoop-v2`. We also measured the intermediate generator from `9712e66`
+with the same counters. It avoided matching the top and left neighbours on 10% of cell draws.
 
-| Generator | Version | Sizes | Full grids | Grids with two equal neighbours | Largest tile seen | 4 ways to move |
-|---|---|---|---|---|---|---|
-| `GridGenerator` | sample | 4| 35| 994| 16| 992|
-| `GridGenerator` | yours | | | | | |
-| `CellGenerator` | sample | n/a | n/a | n/a |2048 | n/a|
-| `CellGenerator` | yours | n/a | n/a | n/a |2048 | n/a|
+| Generator | Version | Side lengths seen | Full grids | Equal neighbours | Largest tile seen | 4 ways to move |
+|---|---|---|---:|---:|---:|---:|
+| `GridGenerator` | Sample | 4 | 35 | 973 | 16 | 992 |
+| `GridGenerator` | Before (`9712e66`) | 4 | 35 | 974 | 16 | 984 |
+| `GridGenerator` | Revised | 1–12 and 14 | 272 | 512 | 1,073,741,824 | 538 |
+| `CellGenerator` | Sample | n/a | n/a | n/a | 2,048 | n/a |
+| `CellGenerator` | Current | n/a | n/a | n/a | 2,048 | n/a |
+
+Equal neighbours share an edge and have the same nonzero value. The earlier count of 994
+compared the neighbours of a third cell with each other. That counted diagonals and tiles
+two positions apart. Recounting the original sample gives 973. The direction counts use
+the movement rules on the input grid, including potential merges before integer limits apply.
+
+### Board coverage
+
+The two earlier generators could only produce 4 × 4 grids containing 0, 2, 4, 8 or 16.
+In the sample, every full grid still had a merge. The revised generator produced 174
+blocked full grids and 98 full grids with a pair. It also produced 27 grids where one
+move could win. The categories below can overlap. Each grid counts at most once per row.
+
+| Metric | Sample | Before | Revised |
+|---|---:|---:|---:|
+| Distinct cell values, including zero | 5 | 5 | 31 |
+| Distinct layouts, ignoring the seed | 1,000 | 1,000 | 941 |
+| Empty grid | 0 | 0 | 51 |
+| Exactly one tile | 0 | 0 | 90 |
+| Exactly one empty cell | 103 | 107 | 160 |
+| Losing (full with no equal neighbours) | 0 | 0 | 174 |
+| Full with equal neighbours | 35 | 35 | 98 |
+| Equal tiles separated only by empty cells | 440 | 463 | 162 |
+| Run of at least three equal tiles after sliding | 439 | 390 | 139 |
+| Run of at least four equal tiles after sliding | 60 | 42 | 49 |
+| Below 2,048 with a pair of 1,024s after sliding | 0 | 0 | 27 |
+| Winning (maximum ≥ 2,048) | 0 | 0 | 386 |
+| Maximum exactly 2,048 | 0 | 0 | 82 |
+| Contains 2³⁰ | 0 | 0 | 155 |
+| Pair of 2³⁰ tiles after sliding | 0 | 0 | 38 |
+| At least one move exceeds the tile or score range | 0 | 0 | 39 |
+
+| Movable directions by the rules | 0 | 1 | 2 | 3 | 4 |
+|---|---:|---:|---:|---:|---:|
+| Sample | 0 | 0 | 1 | 7 | 992 |
+| Before | 0 | 0 | 2 | 14 | 984 |
+| Revised | 225 | 49 | 99 | 89 | 538 |
+
+The 225 grids with zero moves include 51 empty grids. Only the other 174 are losing.
+Repeated layouts are expected when targeting empty and small boards. The revised sample
+contained 40 grids of size 1, 126 of size 2, 117 of size 3, 381 of size 4, 123 of size 5,
+101 of size 6 and 112 larger grids. The test also prints the full distributions of side
+lengths, maxima, empty counts and cell values. The cell histogram counts all 21,725 positions.
+
+### Generation and shrinking
+
+[GridGenerator](src/test/java/cn/edu/gtiit/game2048/GridGenerator.java) favours small sizes.
+For 10% of size draws it starts at 7 and repeatedly adds one on a fair coin flip, so larger
+sizes remain possible. Each pattern gets enough space to fit. The generator chooses among
+the following cases.
+
+| Share of draws | Construction |
+|---:|---|
+| 15% | Choose each position independently and uniformly from zero and the powers 2¹ through 2³⁰. |
+| 25% | Insert a randomly oriented merge pattern such as `[v, 0, v]`, triples, quadruples, `[v, v, 2v]` or pairs near the win and integer limits. |
+| 15% | Generate an empty board, a single tile or a filled edge that can slide only one way. |
+| 20% | Generate a blocked board, a full board or one with exactly one empty cell. |
+| 25% | Vary the empty probability from 10% to 90% and sometimes insert 2,048 or 2³⁰. |
+
+The shrinker keeps the seed, tries smaller squares from all four corners, halves larger
+tiles together to preserve equal pairs, then tries clearing or halving individual cells.
+Each candidate has a smaller side length or a smaller sum. The empty 1 × 1 grid is terminal.
+
+### Movement checks
+
+[Boards.axisMoves](src/test/java/cn/edu/gtiit/game2048/Boards.java) counts shifts and
+merges independently of the game implementation. A run of length `k` contributes
+`floor(k / 2)` merges in either direction. We calculate the points in a `long` because
+even one pair of 2³⁰ tiles exceeds the range of an `int`. One additional grid exceeded
+the score range through multiple smaller merges.
+
+For the 961 grids where all four results fit, we also called `Board.move` on fresh boards.
+The rules predict 511 grids with four directions and the game reported 504. The number
+of directions differed on 23 grids in total. With QuickCheck seed 42, a separate check
+of leftward merge points shrank a 9 × 9 failure to `[[0, 0], [1024, 1024]]`.
+`moveLeft()` skips merges at 1,024 and above, so the score stayed at 0 instead of 2,048.
+
+The original sum check for right moves shrank a 7 × 7 failure to
+`[[1073741824, 1073741824], [0, 0]]` with the same seed. The resulting tile was
+−2,147,483,648 and `repOK()` failed. Both game issues remain open. The
+[sum property](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L27)
+now requires the result of the selected direction to fit the tile and score types.
+All 1,000 inputs remain in the coverage counts.
 
 ## 4. Properties
 
 | Class | Property | Kind (invariant, postcondition, metamorphic, consistency, sequences, ...) | Bugs it revealed |
 |---|---|---|---|
-| `Board` | [`movesKeepTheSumOfTheTiles` (provided sample)](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L26) | Tile-sum preservation and representation invariant after a move | The sum stayed constant, but `repOK()` detected a stale maximum after a rightward merge. |
+| `Board` | [`movesKeepTheSumOfTheTiles` (provided sample)](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L27) | Tile-sum preservation and representation invariant after a representable move | The sum stayed constant, but `repOK()` detected a stale maximum after a rightward merge. The original check also exposed [overflow](#movement-checks). |
 
 ## 5. Bugs found
 
@@ -226,5 +314,10 @@ Answer briefly.
 
 2. Which bugs did only your properties find? What did the property, or the generator, need for that?
 3. Did a generator change make a property fail that had passed before? What did your measurements show?
+
+   Yes. The original grid generator stopped at 16. The revised sample included 155 boards
+   containing 2³⁰. A rightward merge of two such tiles broke the original sum property.
+   The [movement checks](#movement-checks) also exposed missed merges at the winning threshold.
+
 4. Did one of your properties turn out to be wrong? How did you notice?
 5. Which technique would you use first on similar code, and why?

@@ -10,6 +10,7 @@ import static cn.edu.gtiit.game2048.Boards.sum;
 import static cn.edu.gtiit.game2048.Boards.values;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assume.assumeTrue;
 
 /**
  * Sample properties of {@link Board}. Add your own properties here (Lab 2).
@@ -24,9 +25,13 @@ public class BoardProperties {
     /** Enums such as {@link Direction} need no generator: junit-quickcheck picks a constant. */
     @Property
     public void movesKeepTheSumOfTheTiles(@From(GridGenerator.class) Grid grid, Direction direction) {
+        int[][] cells = grid.cells();
+        boolean horizontal = direction == Direction.LEFT || direction == Direction.RIGHT;
+        // This postcondition requires both the merged tiles and the score to fit in an int.
+        assumeTrue(Boards.axisMoves(cells, horizontal).representable());
         Board board = grid.toBoard();
         board.move(direction);
-        assertEquals(sum(grid.cells()), sum(values(board)));
+        assertEquals(sum(cells), sum(values(board)));
         assertTrue(board.repOK());
     }
 

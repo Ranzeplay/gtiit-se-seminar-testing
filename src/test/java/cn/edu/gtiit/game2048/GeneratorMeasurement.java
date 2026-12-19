@@ -1,142 +1,179 @@
 package cn.edu.gtiit.game2048;
 
+import com.pholser.junit.quickcheck.random.SourceOfRandomness;
 import org.junit.jupiter.api.Test;
 
-import com.pholser.junit.quickcheck.random.SourceOfRandomness;
-
-import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Arrays;
 import java.util.HashSet;
-import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.TreeMap;
 
-import org.junit.jupiter.api.DisplayName;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@DisplayName("GeneratorMeasurement")
 public class GeneratorMeasurement {
-	static final int SAMPLE_COUNT = 1000;
-	static final int RANDOM_SEED = 42;
+    static final int SAMPLE_COUNT = 1000;
+    static final int RANDOM_SEED = 42;
 
-	@Test
-	void measureCellGenerator() {
-		CellGenerator generator = new CellGenerator();
-		SourceOfRandomness random = new SourceOfRandomness(new Random(RANDOM_SEED));
+    @Test
+    void measureCellGenerator() {
+        CellGenerator generator = new CellGenerator();
+        SourceOfRandomness random = source();
+        Map<Integer, Integer> values = new TreeMap<>();
+        for (int i = 0; i < SAMPLE_COUNT; i++) {
+            values.merge(generator.generate(random, null).getValue(), 1, Integer::sum);
+        }
+        displayCounter("Cell values", values);
+    }
 
-		HashMap<Integer, Integer> data = new HashMap<>();
+    @Test
+    void measureGridGenerator() {
+        GridGenerator generator = new GridGenerator();
+        SourceOfRandomness sampleRandom = source();
+        SourceOfRandomness random = source();
+        Distribution sample = new Distribution();
+        Distribution revised = new Distribution();
+        for (int i = 0; i < SAMPLE_COUNT; i++) {
+            sample.add(sampleGrid(sampleRandom));
+            revised.add(generator.generate(random, null));
+        }
+        sample.print("Sample GridGenerator");
+        revised.print("Revised GridGenerator");
 
-		for (int i = 0; i < SAMPLE_COUNT; i++) {
-			Cell cell = generator.generate(random, null);
-			incrementKey(data, cell.getValue());
-		}
+        assertEquals(Set.of(4), sample.sizes.keySet());
+        assertTrue(revised.sizes.keySet().containsAll(Set.of(1, 2, 3, 4, 5, 6)));
+        assertTrue(revised.sizes.lastKey() > 6);
+        assertEquals(Set.of(0, 1, 2, 3, 4), revised.directions.keySet());
+        assertEquals(31, revised.values.size());
+        assertEquals(Cell.MAX_VALUE, revised.maxima.lastKey());
+        assertTrue(revised.categories.values().stream().allMatch(count -> count > 0),
+                () -> "Missing coverage in " + revised.categories);
+    }
 
-		System.out.println("Distribution of cell values");
-		displayCounter(data);
-	}
+    private static SourceOfRandomness source() {
+        return new SourceOfRandomness(new Random(RANDOM_SEED));
+    }
 
-	@Test
-	void measureGridGenerator() {
-		GridGenerator generator = new GridGenerator();
-		SourceOfRandomness random = new SourceOfRandomness(new Random(RANDOM_SEED));
+    // Replay the original randoop-v2 generator including the draw for the board seed.
+    private static Grid sampleGrid(SourceOfRandomness random) {
+        int[] values = {0, 2, 4, 8, 16};
+        int[][] cells = new int[4][4];
+        for (int[] row : cells) {
+            for (int c = 0; c < row.length; c++) {
+                row[c] = values[random.nextInt(0, values.length - 1)];
+            }
+        }
+        return new Grid(cells, random.nextLong());
+    }
 
-		HashMap<Integer, Integer> largestTile = new HashMap<>();
-		HashMap<Integer, Integer> emptyTileCount = new HashMap<>();
-		HashMap<Integer, Integer> movableWays = new HashMap<>();
-		HashMap<Integer, Integer> numbers = new HashMap<>();
+    private static class Distribution {
+        final TreeMap<Integer, Integer> sizes = new TreeMap<>();
+        final TreeMap<Integer, Integer> maxima = new TreeMap<>();
+        final Map<Integer, Integer> empties = new TreeMap<>();
+        final Map<Integer, Integer> directions = new TreeMap<>();
+        final Map<Integer, Integer> representableDirections = new TreeMap<>();
+        final Map<Integer, Integer> observedDirections = new TreeMap<>();
+        final Map<Integer, Integer> values = new TreeMap<>();
+        final Map<String, Integer> categories = new LinkedHashMap<>();
+        final Set<String> layouts = new HashSet<>();
+        int moveCountMismatches;
 
-		int boardsWithTwoEqualNeighbors = 0;
+        void add(Grid grid) {
+            int[][] cells = grid.cells();
+            layouts.add(Arrays.deepToString(cells));
+            int empty = 0;
+            int max = 0;
+            for (int[] row : cells) {
+                for (int value : row) {
+                    values.merge(value, 1, Integer::sum);
+                    max = Math.max(max, value);
+                    if (value == 0) {
+                        empty++;
+                    }
+                }
+            }
 
-		for (int i = 0; i < SAMPLE_COUNT; i++) {
-			Grid grid = generator.generate(random, null);
-			Board board = grid.toBoard();
-			int[][] cells = grid.cells();
-			
-			incrementKey(largestTile, board.getMaxValue());
-			incrementKey(emptyTileCount, board.getEmptyPositions().size());
+            Boards.AxisMoves rows = Boards.axisMoves(cells, true);
+            Boards.AxisMoves columns = Boards.axisMoves(cells, false);
+            boolean adjacent = rows.adjacentPair() || columns.adjacentPair();
+            int run = Math.max(rows.longestRun(), columns.longestRun());
+            int largestPair = Math.max(rows.largestPair(), columns.largestPair());
+            sizes.merge(grid.size(), 1, Integer::sum);
+            maxima.merge(max, 1, Integer::sum);
+            empties.merge(empty, 1, Integer::sum);
+            int ways = rows.directions() + columns.directions();
+            directions.merge(ways, 1, Integer::sum);
 
-			for (int[] it : cells) {
-				for (int value : it) {
-					incrementKey(numbers, value);
-				}
-			}
+            // Keep the original move-return histogram alongside the rule-based counts.
+            // Compare all four directions only when each result fits in a Board.
+            boolean fits = rows.representable() && columns.representable();
+            if (fits) {
+                representableDirections.merge(ways, 1, Integer::sum);
+                int observed = 0;
+                for (Board.Direction direction : Board.Direction.values()) {
+                    if (grid.toBoard().move(direction)) {
+                        observed++;
+                    }
+                }
+                observedDirections.merge(observed, 1, Integer::sum);
+                if (observed != ways) {
+                    moveCountMismatches++;
+                }
+            }
 
-			boolean found = false;
-			for (int j = 0; j < cells.length && !found; j++) {
-				for (int k = 0; k < cells.length && !found; k++) {
-					List<Integer> valuedNeighbors = neighbors(cells, j, k);
-					valuedNeighbors.removeIf(v -> v == 0);
-					
-					Set<Integer> distinctValuedNeighbors = new HashSet<>(valuedNeighbors);
-					if(distinctValuedNeighbors.size() < valuedNeighbors.size()) {
-						boardsWithTwoEqualNeighbors++;
-						found = true;
-					}
-				}
-			}
+            count("Empty", max == 0);
+            count("Single tile", grid.size() * grid.size() - empty == 1);
+            count("One empty cell", empty == 1);
+            count("Full", empty == 0);
+            count("Losing", empty == 0 && !adjacent);
+            count("Full with a pair", empty == 0 && adjacent);
+            count("Equal neighbours", adjacent);
+            count("Equal tiles across a gap", rows.pairAcrossGap() || columns.pairAcrossGap());
+            count("Run of at least three", run >= 3);
+            count("Run of at least four", run >= 4);
+            count("One move from winning", max < Board.WINNING_VALUE && largestPair == Board.WINNING_VALUE / 2);
+            count("Winning", max >= Board.WINNING_VALUE);
+            count("Maximum exactly 2048", max == Board.WINNING_VALUE);
+            count("Contains Cell.MAX_VALUE", max == Cell.MAX_VALUE);
+            count("Pair of Cell.MAX_VALUE", largestPair == Cell.MAX_VALUE);
+            count("Move exceeds int range", !fits);
+        }
 
-			boolean[] movable = new boolean[] {
-				new Board(board).moveRight(),
-				new Board(board).moveLeft(),
-				new Board(board).moveUp(),
-				new Board(board).moveDown()
-			};
-			int tCount = 0;
-			for (boolean b : movable) {
-				tCount += b ? 1 : 0;
-			}
-			incrementKey(movableWays, tCount);
-		}
+        private void count(String category, boolean matches) {
+            categories.merge(category, matches ? 1 : 0, Integer::sum);
+        }
 
-		System.out.println("Distribution of largest tiles");
-		displayCounter(largestTile);
+        void print(String title) {
+            System.out.printf("%s (%d grids, seed %d, %d distinct layouts)%n",
+                    title, SAMPLE_COUNT, RANDOM_SEED, layouts.size());
+            categories.forEach((name, count) -> System.out.printf("  %-28s %4d  %5.1f%%%n",
+                    name, count, count * 100.0 / SAMPLE_COUNT));
+            displayCounter("Sizes", sizes);
+            displayCounter("Ways to move", directions);
+            displayCounter("Ways by the rules (representable moves only)", representableDirections);
+            displayCounter("Ways reported by Board.move (same boards)", observedDirections);
+            System.out.printf("Boards with different move counts = %d%n", moveCountMismatches);
+            displayCounter("Largest tiles", maxima);
+            displayCounter("Empty cell counts", empties);
+            displayCounter("All cell values", values);
+        }
+    }
 
-		System.out.println("Distribution of number of empty tiles");
-		displayCounter(emptyTileCount);
-
-		System.out.println("Distribution of ways to move");
-		displayCounter(movableWays);
-
-		System.out.println("Distribution of numbers");
-		displayCounter(numbers);
-
-		System.out.printf("Boards with two equal neighbors: %d\n", boardsWithTwoEqualNeighbors);
-	}
-
-	private static <T> void incrementKey(Map<T, Integer> map, T key) {
-		map.put(key, map.getOrDefault(key, 0) + 1);
-	}
-
-	private static <T> void displayCounter(Map<T, Integer> map) {
-		int sum = map.values().stream().reduce((a, b) -> a + b).get();
-
-		map.keySet()
-				.stream()
-				.sorted()
-				.forEach(k -> System.out.printf(
-						"%s\t%d\t%.1f%%\n",
-						String.valueOf(k),
-						map.getOrDefault(k, 0),
-						(double) map.getOrDefault(k, 0) / (double) sum * 100));
-	}
-
-	private List<Integer> neighbors(int[][] grid, int row, int col) {
-		int size = grid.length;
-		ArrayList<Integer> list = new ArrayList<>();
-
-		if (col > 0) {
-			list.add(grid[row][col - 1]);
-		}
-		if (col < size - 1) {
-			list.add(grid[row][col + 1]);
-		}
-		if (row > 0) {
-			list.add(grid[row - 1][col]);
-		}
-		if (row < size - 1) {
-			list.add(grid[row + 1][col]);
-		}
-
-		return list;
-	}
+    private static void displayCounter(String label, Map<Integer, Integer> counts) {
+        int total = counts.values().stream().mapToInt(Integer::intValue).sum();
+        System.out.printf("%s (n=%d)%n", label, total);
+        int column = 0;
+        for (var entry : counts.entrySet()) {
+            if (column++ == 5) {
+                System.out.println();
+                column = 1;
+            }
+            int count = entry.getValue();
+            System.out.printf("  %d=%d (%.1f%%)", entry.getKey(), count, count * 100.0 / total);
+        }
+        System.out.println();
+    }
 }
