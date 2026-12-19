@@ -105,7 +105,12 @@ public final class Cell {
      */
     @CheckRep
     public boolean repOK() {
-        // TODO (Lab 2): check the representation invariant stated in the class documentation.
+        if(!(this.value >= 0 && this.value <= Cell.MAX_VALUE)){
+            return false;
+        }
+        if (this.value != 0 && (this.value == 1 || Integer.bitCount(this.value) != 1)) {
+            return false;
+        }
         return true;
     }
 
@@ -151,4 +156,7 @@ public final class Cell {
     public Cell clone() {
         return new Cell(value);
     }
+
+
+    
 }

@@ -670,7 +670,40 @@ public final class Board {
      */
     @CheckRep
     public boolean repOK() {
-        // TODO (Lab 2): check the representation invariant of the board.
+        if(this.size <= 0) {
+            return false;
+        }
+
+        if (grid == null || grid.length != size) {
+            return false;
+        }
+        Set<Cell[]> rows = new HashSet<>();
+        long actualEmptyCount = 0;
+        int actualMaxValue = 0;
+        for (int r = 0; r < size; r++) {
+            if (grid[r] == null || grid[r].length != size || !rows.add(grid[r])) {
+                return false;
+            }
+            for (int c = 0; c < size; c++) {
+                if ((grid[r][c] == null) || (!grid[r][c].repOK())) {
+                    return false;
+                }
+                if (grid[r][c].isEmpty()) {
+                    actualEmptyCount++;
+                }
+                actualMaxValue = Math.max(actualMaxValue, grid[r][c].getValue());
+            }
+        }
+        if (this.emptyCount != actualEmptyCount || this.maxValue != actualMaxValue) {
+            return false;
+        }
+        if(this.score < 0 ||  (this.score % 4 != 0)) {
+            return false;
+        }
+        if(this.random == null) {
+            return false;
+        }
+        
         return true;
     }
 
