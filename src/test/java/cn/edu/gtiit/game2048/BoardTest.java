@@ -347,12 +347,12 @@ class BoardTest {
 
     @Test
     void boardInequalityByNull() {
-        assertNotEquals(new Board(), null);
+        assertFalse(Board.of(new int[][]{{0}}).equals(null));
     }
 
     @Test
     void boardIncomparability() {
-        assertNotEquals(new Board(), Boolean.TRUE);
+        assertFalse(Board.of(new int[][]{{0}}).equals(Boolean.TRUE));
     }
 
     @Test
@@ -1034,5 +1034,21 @@ class BoardTest {
         assertTrue(board.repOK());
         assertArrayEquals(cells, valuesOf(board));
         assertEquals(score, board.getScore());
+    }
+
+    @Test
+    void addRandomTileCanSelectLastEmptyPosition() {
+        Random lastIndex = new Random() {
+            @Override
+            public int nextInt(int bound) {
+                assertTrue(bound > 0);
+                return bound - 1;
+            }
+        };
+        Board board = Board.of(new int[][]{{0, 0}, {2, 4}}, lastIndex);
+
+        assertTrue(board.addRandomTile());
+        assertTrue(board.getCell(0, 0).isEmpty());
+        assertFalse(board.getCell(0, 1).isEmpty());
     }
 }

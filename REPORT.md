@@ -163,19 +163,19 @@ What the generators produce, measured on 1,000 values (add the categories you co
 
 | Issue | Summary | Class and method | Found by (Randoop, property, unit test) | Regression test |
 |---|---|---|---|---|
-| Pending | Comparing a board with an object of another type throws `ClassCastException`. | [`Board.equals`](src/main/java/cn/edu/gtiit/game2048/Board.java#L738) | Randoop exception review and Lab 1 unit test | [`BoardTest.boardIncomparability`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L354) |
-| Pending | Adding a tile with one empty cell throws `IllegalArgumentException`, including during 1 × 1 board construction. | [`Board.addRandomTile`](src/main/java/cn/edu/gtiit/game2048/Board.java#L666) | Randoop exception review and Lab 1 unit test | [`BoardTest.oneByOneBoardAddsOnlyOneRandomTile`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L726) |
+| [Bug report](reports/board-equals.md) | Comparing a board with an object of another type threw `ClassCastException`. | [`Board.equals`](src/main/java/cn/edu/gtiit/game2048/Board.java#L735) | Randoop v1 exception review and Lab 1 unit test | [`BoardTest.boardIncomparability`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L354) |
+| [Bug report](reports/board-add-random-tile.md) | Tile placement excluded the last empty cell and threw `IllegalArgumentException` when it was the only one left. | [`Board.addRandomTile`](src/main/java/cn/edu/gtiit/game2048/Board.java#L666) | Randoop v1 exception review and unit tests | [`oneByOneBoardAddsOnlyOneRandomTile`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L726), [`addRandomTileCanSelectLastEmptyPosition`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L1040) |
 | Pending | Copying a non-empty board leaves `maxValue` at 0. | [`Board(Board)`](src/main/java/cn/edu/gtiit/game2048/Board.java#L173) | All five Phase 2 Randoop error tests and a unit test | [`BoardTest.repOKAcceptsCopyOfNonEmptyBoard`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L996) |
 | Pending | A rightward merge can leave `maxValue` below the new maximum. | [`Board.moveRight`](src/main/java/cn/edu/gtiit/game2048/Board.java#L516) | [Sample property `movesKeepTheSumOfTheTiles`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L30) | Reduced example below. JUnit test pending. |
 
 **Cross-type equality.** [Phase 1 `RegressionTest0.test008`](https://github.com/Ranzeplay/gtiit-se-seminar-testing/blob/51a8bb2641e3865d9d72aa4af8c6fa3b41be526d/src/randoop/java/randoopTests/RegressionTest0.java#L102)
-reduces to `new Board(2, -1L).equals((short) 100)`. The expected result is `false`. After checking
-for null, `equals` tries to cast the boxed `Short` argument to `Board`. That cast throws `ClassCastException`.
+reduces to `new Board(2, -1L).equals((short) 100)`. The original cast of the boxed `Short`
+threw `ClassCastException`. The new `instanceof` check returns `false` for unrelated types and null.
 
 **Last empty cell.** [Phase 1 `RegressionTest0.test048`](https://github.com/Ranzeplay/gtiit-se-seminar-testing/blob/51a8bb2641e3865d9d72aa4af8c6fa3b41be526d/src/randoop/java/randoopTests/RegressionTest0.java#L1005)
-reduces to `new Board(1, -1L)`. The first tile placement calls `nextInt(empty.size() - 1)`, which
-becomes `nextInt(0)`. With more than one empty cell, the same bound excludes the last position
-from selection, violating the uniform placement rule.
+reduces to `new Board(1, -1L)`. The first tile placement called `nextInt(0)`. With multiple
+empty cells, the same off-by-one error excluded the last position. Passing `empty.size()`
+as the exclusive upper bound makes every empty position selectable.
 
 **Copy constructor.** The constructor clones the rows and copies the score and empty count,
 but never assigns `maxValue`. In the [one-tile example](#phase-2-results), the copied cell
