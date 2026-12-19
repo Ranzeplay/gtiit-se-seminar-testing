@@ -336,7 +336,6 @@ public final class Board {
         return !isFull();
         // Lab 2 change: the board now keeps emptyCount up to date (see the class
         // documentation), so read emptyCount instead of scanning the grid.
-        throw new UnsupportedOperationException("TODO: Board.hasEmptyCells");
     }
 
     /**
