@@ -4,11 +4,9 @@ import org.junit.jupiter.api.Test;
 
 import com.pholser.junit.quickcheck.random.SourceOfRandomness;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 
@@ -41,13 +39,21 @@ public class GeneratorMeasurement {
 		HashMap<Integer, Integer> largestTile = new HashMap<>();
 		HashMap<Integer, Integer> emptyTileCount = new HashMap<>();
 		HashMap<Integer, Integer> nWayMovable = new HashMap<>();
+		HashMap<Integer, Integer> numbers = new HashMap<>();
 
 		for (int i = 0; i < SAMPLE_COUNT; i++) {
 			Grid grid = generator.generate(random, null);
-			Board board = Board.of(grid.cells());
+			Board board = grid.toBoard();
+			int[][] cells = grid.cells();
 			
 			incrementKey(largestTile, board.getMaxValue());
 			incrementKey(emptyTileCount, board.getEmptyPositions().size());
+
+			for (int[] it : cells) {
+				for (int value : it) {
+					incrementKey(numbers, value);
+				}
+			}
 
 			boolean[] movable = new boolean[] {
 				new Board(board).moveRight(),
@@ -69,6 +75,9 @@ public class GeneratorMeasurement {
 		displayCounter(emptyTileCount, SAMPLE_COUNT);
 
 		System.out.println("Distribution of ways to move");
+		displayCounter(nWayMovable, SAMPLE_COUNT);
+
+		System.out.println("Distribution of numbers");
 		displayCounter(nWayMovable, SAMPLE_COUNT);
 	}
 
