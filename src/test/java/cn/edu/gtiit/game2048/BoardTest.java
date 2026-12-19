@@ -971,4 +971,68 @@ class BoardTest {
         assertEquals(b1.getCell(2, 2).getValue(), 4);
         assertEquals(b2.getCell(2, 2).getValue(), 4);
     }
+
+    @Test
+    void repOKAcceptsDefaultBoard() {
+        assertTrue(new Board().repOK());
+    }
+
+    @Test
+    void repOKAcceptsBoardWithCustomSize() {
+        assertTrue(new Board(3).repOK());
+    }
+
+    @Test
+    void repOKAcceptsBoardWithSeed() {
+        assertTrue(new Board(4, 42L).repOK());
+    }
+
+    @Test
+    void repOKAcceptsBoardWithRandomGenerator() {
+        assertTrue(new Board(2, new Random(42)).repOK());
+    }
+
+    @Test
+    void repOKAcceptsCopyOfNonEmptyBoard() {
+        Board original = Board.of(new int[][]{{2}});
+        assertTrue(original.repOK());
+        assertTrue(new Board(original).repOK());
+    }
+
+    @Test
+    void repOKAcceptsEmptyBoardFromValues() {
+        Board board = Board.of(new int[][]{{0, 0}, {0, 0}});
+        assertTrue(board.repOK());
+    }
+
+    @Test
+    void repOKAcceptsFullBoardFromValuesAndRandomGenerator() {
+        int[][] values = {{2, 4}, {8, Cell.MAX_VALUE}};
+        Board board = Board.of(values, new Random(42));
+        assertTrue(board.repOK());
+    }
+
+    @Test
+    void repOKPreservesCellsAndScoreAfterMerge() {
+        Board board = Board.of(new int[][]{{2, 2}, {0, 0}});
+        board.moveLeft();
+        int[][] cells = valuesOf(board);
+        int score = board.getScore();
+
+        assertTrue(board.repOK());
+        assertArrayEquals(cells, valuesOf(board));
+        assertEquals(score, board.getScore());
+    }
+
+    @Test
+    void repOKPreservesCellsAndScoreAfterRandomTileAddition() {
+        Board board = Board.of(new int[][]{{2, 0}, {0, 0}}, new Random(42));
+        board.addRandomTile();
+        int[][] cells = valuesOf(board);
+        int score = board.getScore();
+
+        assertTrue(board.repOK());
+        assertArrayEquals(cells, valuesOf(board));
+        assertEquals(score, board.getScore());
+    }
 }

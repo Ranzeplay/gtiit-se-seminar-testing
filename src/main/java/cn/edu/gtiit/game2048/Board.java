@@ -38,9 +38,20 @@ import randoop.CheckRep;
  * ({@link #hasEmptyCells()}, {@link #isFull()}, {@link #getMaxValue()},
  * {@link #isWinningBoard()} and {@link #isLosingBoard()}) do not scan the grid.
  *
- * <p>Representation invariant: TODO (Lab 2). Write it here, and check it in
- * {@link #repOK()}. It must include everything that the documentation of the fields
- * promises, and anything else that holds for every valid board.
+ * <p>The representation invariant checked by {@link #repOK()} holds when all of the
+ * following conditions are met.
+ * <ul>
+ *   <li>{@code size} is positive.</li>
+ *   <li>{@code grid} is non-null and contains exactly {@code size} distinct, non-null
+ *       row arrays, each of length {@code size}.</li>
+ *   <li>Every cell is non-null and satisfies {@link Cell#repOK()}.</li>
+ *   <li>{@code random} is non-null.</li>
+ *   <li>{@code score} is a non-negative multiple of 4. It starts at 0 and each merge
+ *       adds twice the value of an even tile.</li>
+ *   <li>{@code emptyCount} equals the number of empty cells in {@code grid}.</li>
+ *   <li>{@code maxValue} equals the largest cell value in {@code grid}, or 0 if
+ *       every cell is empty.</li>
+ * </ul>
  *
  * <p>This class is not thread-safe.
  */
