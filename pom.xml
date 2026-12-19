@@ -138,6 +138,12 @@
                 <executions>
                     <execution>
                         <id>prepare-agent</id>
+                        <configuration>
+                            <!-- Instrument the game only. Newer JDK classes may exceed JaCoCo's bytecode support. -->
+                            <includes>
+                                <include>cn.edu.gtiit.game2048.*</include>
+                            </includes>
+                        </configuration>
                         <goals>
                             <goal>prepare-agent</goal>
                         </goals>
