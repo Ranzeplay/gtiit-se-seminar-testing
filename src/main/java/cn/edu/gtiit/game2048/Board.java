@@ -732,10 +732,9 @@ public final class Board {
         if (this == o) {
             return true;
         }
-        if (o == null) {
+        if (!(o instanceof Board other)) {
             return false;
         }
-        Board other = (Board) o;
         return size == other.size
                 && score == other.score
                 && Arrays.deepEquals(grid, other.grid);
