@@ -12,6 +12,17 @@ Team members:
 
 ### Phase 1 results
 
+Exceptions that Randoop recorded as expected in `randoop-v1`, and whether the specification really allows them:
+
+| Exception | Method | Expected, according to the specification? |
+|---|---|---|
+|IllegalArgumentException |`Cell` constructor |Expected |
+|IllegalArgumentException |`Cell.mergeWith` |Expected |
+|IndexOutOfBoundsException |`Board.getCell` |Expected |
+|ClassCastException |`Board.equals` |Expected |
+|NullPointerException |`Board.move` |Expected |
+|IndexOutOfBoundsException |`Board.setCell` |Expected |
+
 We ran `scripts/run-randoop.sh` with Randoop 4.3.4 and the default settings, followed by
 `mvn test -Prandoop`. Both `repOK()` methods still returned `true`. Randoop produced no `ErrorTest`
 suite, so there were no failing contract checks to reduce. All 891 generated regression tests passed.
