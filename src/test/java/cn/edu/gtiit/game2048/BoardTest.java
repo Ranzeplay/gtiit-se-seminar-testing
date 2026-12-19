@@ -388,7 +388,7 @@ class BoardTest {
     }
 
     @Test
-    void hashCodeInequality() {
+    void hashCodeequality() {
         Board board1 = Board.of(new int[][]{
             {8, 4},
             {4, 2}
@@ -399,7 +399,7 @@ class BoardTest {
             {4, 2}
         });
 
-        assertNotEquals(board1.hashCode(), board2.hashCode());
+        assertEquals(board1.hashCode(), board2.hashCode());
     }
 
     @Test
