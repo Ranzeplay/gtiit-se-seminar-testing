@@ -1,5 +1,7 @@
 package cn.edu.gtiit.game2048;
 
+import java.util.stream.IntStream;
+
 import com.pholser.junit.quickcheck.generator.GenerationStatus;
 import com.pholser.junit.quickcheck.generator.Generator;
 import com.pholser.junit.quickcheck.random.SourceOfRandomness;
@@ -26,7 +28,18 @@ public class GridGenerator extends Generator<Grid> {
         int[][] cells = new int[size][size];
         for (int r = 0; r < size; r++) {
             for (int c = 0; c < size; c++) {
-                cells[r][c] = VALUES[random.nextInt(0, VALUES.length - 1)];
+                float guard = random.nextFloat();
+                if (guard > 0.1) {
+                    cells[r][c] = VALUES[random.nextInt(0, VALUES.length - 1)];
+                } else {
+                    final int rt = r;
+                    final int ct = c;
+                    var values = IntStream.of(VALUES)
+                        .filter(v -> rt == 0 ? true : v != cells[rt - 1][ct])
+                        .filter(v -> ct == 0 ? true : v != cells[rt][ct - 1])
+                        .toArray();
+                    cells[r][c] = values[random.nextInt(0, values.length - 1)];
+                }
             }
         }
         return new Grid(cells, random.nextLong());
