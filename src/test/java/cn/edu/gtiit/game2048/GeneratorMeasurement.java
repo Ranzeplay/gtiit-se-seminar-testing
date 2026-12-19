@@ -36,5 +36,13 @@ public class GeneratorMeasurement {
 				data.getOrDefault(k, 0),
 				(double)data.getOrDefault(k, 0) / (double)SAMPLE_COUNT)
 			);
+				.stream()
+				.sorted()
+				.forEach(k -> System.out.printf(
+						"%d\t%d\t%.2f\n",
+						k,
+						data.getOrDefault(k, 0),
+						(double) data.getOrDefault(k, 0) / (double) SAMPLE_COUNT));
+	}
 	}
 }
