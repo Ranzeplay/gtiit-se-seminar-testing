@@ -19,9 +19,14 @@ Exceptions that Randoop recorded as expected in `randoop-v1`, and whether the sp
 |IllegalArgumentException |`Cell` constructor |Expected |
 |IllegalArgumentException |`Cell.mergeWith` |Expected |
 |IndexOutOfBoundsException |`Board.getCell` |Expected |
-|ClassCastException |`Board.equals` |Expected |
+|ClassCastException |`Board.equals` |Unexpected |
 |NullPointerException |`Board.move` |Expected |
 |IndexOutOfBoundsException |`Board.setCell` |Expected |
+|IllegalArgumentException |`Board` constructor (`size <= 0`) |Expected |
+|IllegalArgumentException |`Board` constructor (`size == 1`) |Unexpected |
+|NullPointerException |`Cell.mergeWith` |Expected |
+|NullPointerException |`Board` copy constructor |Expected |
+|NullPointerException |`Cell.canMergeWith` |Expected |
 
 We ran `scripts/run-randoop.sh` with Randoop 4.3.4 and the default settings, followed by
 `mvn test -Prandoop`. Both `repOK()` methods still returned `true`. Randoop produced no `ErrorTest`
