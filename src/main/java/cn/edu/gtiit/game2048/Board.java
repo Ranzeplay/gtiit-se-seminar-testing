@@ -176,6 +176,7 @@ public final class Board {
         this.score = other.score;
         this.emptyCount = other.emptyCount;
         this.grid = new Cell[size][];
+        this.maxValue = other.maxValue;
         for (int r = 0; r < size; r++) {
             this.grid[r] = other.grid[r].clone();
         }

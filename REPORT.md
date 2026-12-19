@@ -165,7 +165,7 @@ What the generators produce, measured on 1,000 values (add the categories you co
 |---|---|---|---|---|
 | [Bug report](reports/board-equals.md) | Comparing a board with an object of another type threw `ClassCastException`. | [`Board.equals`](src/main/java/cn/edu/gtiit/game2048/Board.java#L735) | Randoop v1 exception review and Lab 1 unit test | [`BoardTest.boardIncomparability`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L354) |
 | [Bug report](reports/board-add-random-tile.md) | Tile placement excluded the last empty cell and threw `IllegalArgumentException` when it was the only one left. | [`Board.addRandomTile`](src/main/java/cn/edu/gtiit/game2048/Board.java#L666) | Randoop v1 exception review and unit tests | [`oneByOneBoardAddsOnlyOneRandomTile`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L726), [`addRandomTileCanSelectLastEmptyPosition`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L1040) |
-| Pending | Copying a non-empty board leaves `maxValue` at 0. | [`Board(Board)`](src/main/java/cn/edu/gtiit/game2048/Board.java#L173) | All five Phase 2 Randoop error tests and a unit test | [`BoardTest.repOKAcceptsCopyOfNonEmptyBoard`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L996) |
+| [Bug report](reports/board-copy-constructor.md) | Copying a non-empty board left `maxValue` at 0. | [`Board(Board)`](src/main/java/cn/edu/gtiit/game2048/Board.java#L173) | All five Randoop v2 error tests and a unit test | [`BoardTest.repOKAcceptsCopyOfNonEmptyBoard`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L996) |
 | Pending | A rightward merge can leave `maxValue` below the new maximum. | [`Board.moveRight`](src/main/java/cn/edu/gtiit/game2048/Board.java#L516) | [Sample property `movesKeepTheSumOfTheTiles`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L30) | Reduced example below. JUnit test pending. |
 
 **Cross-type equality.** [Phase 1 `RegressionTest0.test008`](https://github.com/Ranzeplay/gtiit-se-seminar-testing/blob/51a8bb2641e3865d9d72aa4af8c6fa3b41be526d/src/randoop/java/randoopTests/RegressionTest0.java#L102)
@@ -177,11 +177,13 @@ reduces to `new Board(1, -1L)`. The first tile placement called `nextInt(0)`. Wi
 empty cells, the same off-by-one error excluded the last position. Passing `empty.size()`
 as the exclusive upper bound makes every empty position selectable.
 
-**Copy constructor.** The constructor clones the rows and copies the score and empty count,
-but never assigns `maxValue`. In the [one-tile example](#phase-2-results), the copied cell
-still holds 2 while the field has Java's default value of 0. The Lab 1 copy test compares
-size, score and cells, which all match. The current [`getMaxValue()`](src/main/java/cn/edu/gtiit/game2048/Board.java#L376)
-scans the cells, so it also returns 2. Checking the stored field directly exposes the defect.
+**Copy constructor.** In the [one-tile example](#phase-2-results), the debugger showed that
+the copy contained a 2 but stored 0 in `maxValue`. The constructor had copied the rows,
+score and empty count while omitting the maximum. The Lab 1 test checked only the size,
+score and cells. Even [`getMaxValue()`](src/main/java/cn/edu/gtiit/game2048/Board.java#L377)
+returned 2 because it scanned the grid. The [one-line fix](src/main/java/cn/edu/gtiit/game2048/Board.java#L179)
+copies `other.maxValue`. The reduced JUnit test and all five Randoop v2 error tests
+failed on `48650de` and passed with the fix.
 
 **Rightward merge.** The sample property generated a right move that merged two 16s into 32.
 The tile sum stayed at 88, so the sum assertion passed. The subsequent `repOK()` assertion
