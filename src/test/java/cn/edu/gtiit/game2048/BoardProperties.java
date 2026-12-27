@@ -3,6 +3,7 @@ package cn.edu.gtiit.game2048;
 import cn.edu.gtiit.game2048.Board.Direction;
 import com.pholser.junit.quickcheck.From;
 import com.pholser.junit.quickcheck.Property;
+import com.pholser.junit.quickcheck.generator.InRange;
 import com.pholser.junit.quickcheck.runner.JUnitQuickcheck;
 import org.junit.runner.RunWith;
 
@@ -11,6 +12,7 @@ import static cn.edu.gtiit.game2048.Boards.values;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 /**
  * Sample properties of {@link Board}. Add your own properties here (Lab 2).
@@ -47,5 +49,24 @@ public class BoardProperties {
                 assertEquals(grid.cells()[i][j], board.getCell(i, j).getValue());
             }
         }
+    }
+
+        @Property
+    public void moveLeftMergesTwo1024TilesInto2048(
+            @InRange(minInt = 0, maxInt = 3) int row,
+            @InRange(minInt = 0, maxInt = 2) int col) {
+        int[][] cells = new int[4][4];
+        cells[row][col] = 1024;
+        cells[row][col + 1] = 1024;
+        Board board = Board.of(cells);
+
+        assertTrue(board.repOK());
+
+        boolean changed = board.moveLeft();
+
+        assertArrayEquals(new int[]{2048, 0, 0, 0}, values(board)[row]);
+        assertTrue(changed);
+        assertEquals(2048, board.getScore());
+        assertTrue(board.repOK());
     }
 }
