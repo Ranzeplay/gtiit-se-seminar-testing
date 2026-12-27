@@ -115,7 +115,7 @@ exposed a separate [bug in `moveRight()`](#5-bugs-found). The remaining failure 
 
 ## 2. Representation invariants
 
-[`Cell.repOK()`](src/main/java/cn/edu/gtiit/game2048/Cell.java#L107) accepts 0 for an empty cell
+[`Cell.repOK()`](src/main/java/cn/edu/gtiit/game2048/Cell.java#L106) accepts 0 for an empty cell
 or a power of two from 2 through `Cell.MAX_VALUE` (2³⁰). The range check also rejects
 `Integer.MIN_VALUE`, which has only one set bit despite being negative.
 
@@ -250,6 +250,7 @@ All 1,000 inputs remain in the coverage counts.
 
 | Class | Property | Kind (invariant, postcondition, metamorphic, consistency, sequences, ...) | Bugs it revealed |
 |---|---|---|---|
+| `Cell` | [`constructorRejectsValuesWithSignBitSet`](src/test/java/cn/edu/gtiit/game2048/CellProperties.java#L34) | The constructor must throw `IllegalArgumentException` when the sign bit of a generated cell value is set. | Setting the sign bit of 0 exposed the [minimum integer case](#minimum-integer-input). |
 | `Board` | [`movesKeepTheSumOfTheTiles` (provided sample)](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L34) | Tile-sum preservation and representation invariant after a representable move | The sum stayed constant, but `repOK()` detected a stale maximum after a rightward merge. The original check also exposed [overflow](#movement-checks). |
 | `Board` | [`moveLeftMergesTwo1024TilesInto2048`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L60) | Postcondition on the row, score and return value after moving two adjacent 1,024 tiles left | The two tiles stayed separate and the score remained 0 ([#11](#leftward-merges)). |
 | `Board` | [`movingLeftMirrorsMovingRight`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L212) | Metamorphic relation between a left move and a right move on the horizontally mirrored grid. The resulting grids must mirror each other, with equal scores and return values. | On `db560ae`, the right board failed `repOK()` (#10). On `9c08050`, the grids differed after a missed left merge (#11). The property passed after both fixes. |
@@ -263,6 +264,7 @@ All 1,000 inputs remain in the coverage counts.
 | [#9](https://github.com/Ranzeplay/gtiit-se-seminar-testing/issues/9) | Copying a non-empty board left `maxValue` at 0. | [`Board(Board)`](src/main/java/cn/edu/gtiit/game2048/Board.java#L173) | All five Randoop v2 error tests and a unit test | [`BoardTest.repOKAcceptsCopyOfNonEmptyBoard`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L996) |
 | [#10](https://github.com/Ranzeplay/gtiit-se-seminar-testing/issues/10) | A rightward merge left `maxValue` below the new maximum. | [`Board.moveRight`](src/main/java/cn/edu/gtiit/game2048/Board.java#L517) | JUnit-Quickcheck, [`movesKeepTheSumOfTheTiles`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L34) | [`BoardTest.moveRightUpdatesMaximumAfterMerge`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L1057) |
 | [#11](https://github.com/Ranzeplay/gtiit-se-seminar-testing/issues/11) | A left move skipped pairs of equal tiles worth 1,024 or more. | [`Board.moveLeft`](src/main/java/cn/edu/gtiit/game2048/Board.java#L487) | [Move counts and a property checking points earned](#movement-checks) | [`BoardTest.moveLeftCreatesWinningTile`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L1069) |
+| [Minimum integer input](#minimum-integer-input) | The constructor accepted `Integer.MIN_VALUE` and created an invalid cell. | [`Cell(int)`](src/main/java/cn/edu/gtiit/game2048/Cell.java#L44) | Boundary check and QuickCheck property | [`CellTest.constructorRejectsIntegerMinValue`](src/test/java/cn/edu/gtiit/game2048/CellTest.java#L82) |
 
 **Cross-type equality.** [Phase 1 `RegressionTest0.test008`](https://github.com/Ranzeplay/gtiit-se-seminar-testing/blob/51a8bb2641e3865d9d72aa4af8c6fa3b41be526d/src/randoop/java/randoopTests/RegressionTest0.java#L102)
 reduces to `new Board(2, -1L).equals((short) 100)`. The original cast of the boxed `Short`
@@ -309,6 +311,15 @@ boards with an empty top row. Both moves now return `true` and leave valid winni
 | `[1024, 1024]` | `[1024, 1024]` | `[2048, 0]` | 2,048 |
 | `[2048, 2048]` | `[2048, 2048]` | `[4096, 0]` | 4,096 |
 
+### Minimum integer input
+
+The original test used −5, which has several bits set. In the debugger, the constructor
+received −2,147,483,648 and `Integer.bitCount(value)` returned 1 because only the sign
+bit was set. Execution went straight to `this.value = value`, creating a cell that failed
+`repOK()`. The constructor now accepts zero and rejects every other value below 2 before
+counting bits. Both the property and the reduced JUnit test failed on `b569051` and passed
+with this change.
+
 ## 6. Which technique found which bug
 
 | Bug (issue) | Your Lab 1 tests | Randoop without repOK | Randoop with repOK | Your properties |
@@ -318,6 +329,7 @@ boards with an empty top row. Both moves now return `true` and leave valid winni
 | Missing maximum in a copy | no | no | yes, all five error tests | — |
 | Stale maximum after a rightward merge | no | no | no | yes, the sample property's `repOK()` assertion |
 | Missed leftward merges ([#11](#leftward-merges)) | no | no | no | yes, checking the resulting row and points for two 1,024 tiles |
+| [Minimum integer input](#minimum-integer-input) | no | no | no | yes, setting the sign bit of an empty cell |
 
 A dash marks a result still to be evaluated in Phase 3.
 

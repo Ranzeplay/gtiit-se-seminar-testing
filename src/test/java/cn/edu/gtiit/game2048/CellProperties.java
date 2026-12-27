@@ -9,6 +9,7 @@ import org.junit.runner.RunWith;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Assume;
@@ -27,6 +28,13 @@ public class CellProperties {
         assertEquals(1 << exponent, cell.getValue());
         assertFalse(cell.isEmpty());
         assertTrue(cell.repOK());
+    }
+
+    @Property
+    public void constructorRejectsValuesWithSignBitSet(@From(CellGenerator.class) Cell cell) {
+        // Setting the sign bit of an empty cell gives exactly Integer.MIN_VALUE.
+        int negative = cell.getValue() | Integer.MIN_VALUE;
+        assertThrows(IllegalArgumentException.class, () -> new Cell(negative));
     }
 
     /** Parameters produced by a generator of our own. */

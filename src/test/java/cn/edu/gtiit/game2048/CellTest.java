@@ -79,6 +79,11 @@ class CellTest {
     }
 
     @Test
+    void constructorRejectsIntegerMinValue() {
+        assertThrows(IllegalArgumentException.class, () -> new Cell(Integer.MIN_VALUE));
+    }
+
+    @Test
     void cannotConstructNon2Exp() {
         assertThrows(IllegalArgumentException.class, () -> new Cell(3));
     }
