@@ -4,11 +4,14 @@ import com.pholser.junit.quickcheck.From;
 import com.pholser.junit.quickcheck.Property;
 import com.pholser.junit.quickcheck.generator.InRange;
 import com.pholser.junit.quickcheck.runner.JUnitQuickcheck;
+import org.hamcrest.CoreMatchers;
 import org.junit.runner.RunWith;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+
+import org.junit.Assume;
 
 /**
  * Sample properties of {@link Cell}. Each {@code @Property} method runs 100 times, on
@@ -34,29 +37,34 @@ public class CellProperties {
 
     @Property
     public void canMergeWithIsFalseForEmptyCells(@From(CellGenerator.class) Cell a, @From(CellGenerator.class) Cell b) {
-        if (a.isEmpty() || b.isEmpty()) {
-            assertFalse(a.canMergeWith(b));
-        }
+        Assume.assumeFalse(a.isEmpty());
+        Assume.assumeFalse(b.isEmpty());
+
+        assertFalse(a.canMergeWith(b));
     }
     @Property
     public void canMergeWithIsTrueForEqualNonEmptyCells(@From(CellGenerator.class) Cell a, @From(CellGenerator.class) Cell b) {
-        if (!a.isEmpty() && !b.isEmpty() && a.getValue() == b.getValue()) {
-            assertTrue(a.canMergeWith(b));
-        }
+        Assume.assumeFalse(a.isEmpty());
+        Assume.assumeFalse(b.isEmpty());
+        Assume.assumeThat(a.getValue(), CoreMatchers.is(b.getValue()));
+
+        assertTrue(a.canMergeWith(b));
     }
     @Property
     public void canMergeWithIsFalseForUnequalNonEmptyCells(@From(CellGenerator.class) Cell a, @From(CellGenerator.class) Cell b) {
-        if (!a.isEmpty() && !b.isEmpty() && a.getValue() != b.getValue()) {
-            assertFalse(a.canMergeWith(b));
-        }
+        Assume.assumeFalse(a.isEmpty());
+        Assume.assumeFalse(b.isEmpty());
+        Assume.assumeThat(a.getValue(), CoreMatchers.not(b.getValue()));
+
+        assertFalse(a.canMergeWith(b));
     }
 
     @Property
     public void mergeWithProducesCorrectValue(@From(CellGenerator.class) Cell a, @From(CellGenerator.class) Cell b) {
-        if (a.canMergeWith(b)) {
-            Cell merged = a.mergeWith(b);
-            assertEquals(a.getValue() + b.getValue(), merged.getValue());
-            assertTrue(merged.repOK());
-        }
+        Assume.assumeTrue(a.canMergeWith(b));
+
+        Cell merged = a.mergeWith(b);
+        assertEquals(a.getValue() + b.getValue(), merged.getValue());
+        assertTrue(merged.repOK());
     }
 }
