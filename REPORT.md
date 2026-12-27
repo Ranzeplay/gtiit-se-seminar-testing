@@ -228,15 +228,20 @@ merges independently of the game implementation. A run of length `k` contributes
 even one pair of 2³⁰ tiles exceeds the range of an `int`. One additional grid exceeded
 the score range through multiple smaller merges.
 
-For the 961 grids where all four results fit, we also called `Board.move` on fresh boards.
-The rules predict 511 grids with four directions and the game reported 504. The number
-of directions differed on 23 grids in total. With QuickCheck seed 42, a separate check
-of leftward merge points shrank a 9 × 9 failure to `[[0, 0], [1024, 1024]]`.
-`moveLeft()` skips merges at 1,024 and above, so the score stayed at 0 instead of 2,048.
+For the 961 grids where all four results fit, we called `Board.move` on a fresh board for
+each direction. We compared the number of moves that returned `true` with the count
+predicted by `Boards.axisMoves`, then replayed the same sample after the [leftward merge fix](#leftward-merges).
+With QuickCheck seed 42, a separate check of points earned by moving left shrank a
+9 × 9 failure to `[[0, 0], [1024, 1024]]`.
+
+| Measurement | Before (`c3cbb77`) | After the fix |
+|---|---:|---:|
+| Grids where all four moves change the board (expected 511) | 504 | 511 |
+| Grids with an incorrect number of possible moves | 23 | 0 |
 
 The original sum check for right moves shrank a 7 × 7 failure to
 `[[1073741824, 1073741824], [0, 0]]` with the same seed. The resulting tile was
-−2,147,483,648 and `repOK()` failed. Both game issues remain open. The
+−2,147,483,648 and `repOK()` failed. This overflow in `Cell.mergeWith()` is a separate issue. The
 [sum property](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L27)
 now requires the result of the selected direction to fit the tile and score types.
 All 1,000 inputs remain in the coverage counts.
@@ -246,6 +251,7 @@ All 1,000 inputs remain in the coverage counts.
 | Class | Property | Kind (invariant, postcondition, metamorphic, consistency, sequences, ...) | Bugs it revealed |
 |---|---|---|---|
 | `Board` | [`movesKeepTheSumOfTheTiles` (provided sample)](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L27) | Tile-sum preservation and representation invariant after a representable move | The sum stayed constant, but `repOK()` detected a stale maximum after a rightward merge. The original check also exposed [overflow](#movement-checks). |
+| `Board` | [`moveLeftMergesTwo1024TilesInto2048`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L55) | Postcondition on the row, score and return value after moving two adjacent 1,024 tiles left | The two tiles stayed separate and the score remained 0 ([#11](#leftward-merges)). |
 
 ## 5. Bugs found
 
@@ -255,6 +261,7 @@ All 1,000 inputs remain in the coverage counts.
 | [#8](https://github.com/Ranzeplay/gtiit-se-seminar-testing/issues/8) | Tile placement excluded the last empty cell and threw `IllegalArgumentException` when it was the only one left. | [`Board.addRandomTile`](src/main/java/cn/edu/gtiit/game2048/Board.java#L666) | Randoop v1 exception review and unit tests | [`oneByOneBoardAddsOnlyOneRandomTile`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L726), [`addRandomTileCanSelectLastEmptyPosition`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L1040) |
 | [#9](https://github.com/Ranzeplay/gtiit-se-seminar-testing/issues/9) | Copying a non-empty board left `maxValue` at 0. | [`Board(Board)`](src/main/java/cn/edu/gtiit/game2048/Board.java#L173) | All five Randoop v2 error tests and a unit test | [`BoardTest.repOKAcceptsCopyOfNonEmptyBoard`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L996) |
 | [Bug report](reports/board-move-right.md) | A rightward merge left `maxValue` below the new maximum. | [`Board.moveRight`](src/main/java/cn/edu/gtiit/game2048/Board.java#L517) | JUnit-Quickcheck, [`movesKeepTheSumOfTheTiles`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L30) | [Reduced JUnit example](reports/board-move-right.md#steps-to-reproduce) |
+| [#11](https://github.com/Ranzeplay/gtiit-se-seminar-testing/issues/11) | A left move skipped pairs of equal tiles worth 1,024 or more. | [`Board.moveLeft`](src/main/java/cn/edu/gtiit/game2048/Board.java#L487) | [Move counts and a property checking points earned](#movement-checks) | [`BoardProperties.moveLeftMergesTwo1024TilesInto2048`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L55) |
 
 **Cross-type equality.** [Phase 1 `RegressionTest0.test008`](https://github.com/Ranzeplay/gtiit-se-seminar-testing/blob/51a8bb2641e3865d9d72aa4af8c6fa3b41be526d/src/randoop/java/randoopTests/RegressionTest0.java#L102)
 reduces to `new Board(2, -1L).equals((short) 100)`. The original cast of the boxed `Short`
@@ -281,6 +288,26 @@ of 4 and three empty cells, but `maxValue` was 2 while `actualMaxValue` was 4. T
 [fix](src/main/java/cn/edu/gtiit/game2048/Board.java#L540) updates the maximum on each merge.
 The reduced example and both previously failing Quickcheck inputs passed with this change.
 
+### Leftward merges
+
+On `[[0, 0], [1024, 1024]]`, `moveLeft()` returned `false` and left the score at 0.
+The board still passed `repOK()` and the tile sum was unchanged. Checking the resulting
+row and score exposed the missed merge.
+
+Only `moveLeft()` had an [extra condition](https://github.com/Ranzeplay/gtiit-se-seminar-testing/blob/c3cbb774bf89e3fab36032833dfa5452cb86d3ef/src/main/java/cn/edu/gtiit/game2048/Board.java#L487-L488)
+after `canMergeWith()`. It required `value < WINNING_VALUE / 2`. The strict cutoff was
+1,024, so 512 was the largest tile it would merge. The [game allows play to continue after a win](src/main/java/cn/edu/gtiit/game2048/MainCLI.java#L39-L42).
+Removing the condition lets all four directions use the same rule for equal tiles.
+
+The property places two adjacent 1,024 tiles at random positions in an otherwise empty
+4 × 4 board. It failed on `c3cbb77` and passed after the fix. We also replayed two 2 × 2
+boards with an empty top row. Both moves now return `true` and leave valid winning boards.
+
+| Bottom row before moving left | Old result | Fixed result | Points earned after the fix |
+|---|---|---|---:|
+| `[1024, 1024]` | `[1024, 1024]` | `[2048, 0]` | 2,048 |
+| `[2048, 2048]` | `[2048, 2048]` | `[4096, 0]` | 4,096 |
+
 ## 6. Which technique found which bug
 
 | Bug (issue) | Your Lab 1 tests | Randoop without repOK | Randoop with repOK | Your properties |
@@ -289,6 +316,7 @@ The reduced example and both previously failing Quickcheck inputs passed with th
 | Last empty cell | yes | yes, by reviewing expected exceptions | yes, by reviewing expected exceptions | — |
 | Missing maximum in a copy | no | no | yes, all five error tests | — |
 | Stale maximum after a rightward merge | no | no | no | yes, the sample property's `repOK()` assertion |
+| Missed leftward merges ([#11](#leftward-merges)) | no | no | no | yes, checking the resulting row and points for two 1,024 tiles |
 
 A dash marks a result still to be evaluated in Phase 3.
 
@@ -313,6 +341,12 @@ Answer briefly.
    The sample property reached that case by starting with a grid containing equal neighbours.
 
 2. Which bugs did only your properties find? What did the property, or the generator, need for that?
+
+   The stale maximum required a merge that raised the largest tile and a check of `repOK()`.
+   The missed leftward merge required larger tiles. The original grid generator stopped at 16,
+   so we added [pairs of 1,024 and 2,048](src/test/java/cn/edu/gtiit/game2048/GridGenerator.java#L131-L132).
+   A skipped merge preserves the tile sum, which is why we also checked the row and score.
+
 3. Did a generator change make a property fail that had passed before? What did your measurements show?
 
    Yes. The original grid generator stopped at 16. The revised sample included 155 boards
