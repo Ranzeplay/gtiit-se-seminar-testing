@@ -207,4 +207,33 @@ public class BoardProperties {
 
         assertTrue(board.repOK());
     }
+
+    @Property(trials = 500)
+    public void movingLeftMirrorsMovingRight(@From(GridGenerator.class) Grid grid) {
+        int[][] cells = grid.cells();
+        // Mirroring preserves the pairs that merge and the total points earned.
+        assumeTrue(Boards.axisMoves(cells, true).representable());
+        Board left = grid.toBoard();
+        Board right = Board.of(mirrorHorizontally(cells));
+
+        boolean leftChanged = left.moveLeft();
+        boolean rightChanged = right.moveRight();
+
+        assertEquals(leftChanged, rightChanged);
+        assertArrayEquals(mirrorHorizontally(values(left)), values(right));
+        assertEquals(left.getScore(), right.getScore());
+        assertTrue(left.repOK());
+        assertTrue(right.repOK());
+    }
+
+    private static int[][] mirrorHorizontally(int[][] cells) {
+        int size = cells.length;
+        int[][] mirrored = new int[size][size];
+        for (int row = 0; row < size; row++) {
+            for (int col = 0; col < size; col++) {
+                mirrored[row][size - 1 - col] = cells[row][col];
+            }
+        }
+        return mirrored;
+    }
 }

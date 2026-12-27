@@ -1051,4 +1051,29 @@ class BoardTest {
         assertTrue(board.getCell(0, 0).isEmpty());
         assertFalse(board.getCell(0, 1).isEmpty());
     }
+
+    @Test
+    @DisplayName("#10 Moving right updates the cached maximum after a merge")
+    void moveRightUpdatesMaximumAfterMerge() {
+        Board board = Board.of(new int[][]{{2, 2}, {0, 0}});
+
+        board.moveRight();
+
+        assertArrayEquals(new int[]{0, 4}, valuesOf(board)[0]);
+        assertEquals(4, board.getMaxValue());
+        assertTrue(board.repOK(), "The cached maximum must match the merged tile");
+    }
+
+    @Test
+    @DisplayName("#11 Moving left merges two 1024 tiles into the winning tile")
+    void moveLeftCreatesWinningTile() {
+        Board board = Board.of(new int[][]{{0, 0}, {1024, 1024}});
+
+        boolean changed = board.moveLeft();
+
+        assertArrayEquals(new int[]{2048, 0}, valuesOf(board)[1]);
+        assertTrue(changed);
+        assertEquals(2048, board.getScore());
+        assertTrue(board.isWinningBoard());
+    }
 }
