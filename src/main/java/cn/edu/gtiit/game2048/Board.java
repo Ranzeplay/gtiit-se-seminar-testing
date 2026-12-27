@@ -302,11 +302,16 @@ public final class Board {
         if (cell == null) {
             throw new IllegalArgumentException("Cell cannot be null");
         }
-        if (grid[row][col].isEmpty() != cell.isEmpty()) {
+        Cell previous = grid[row][col];
+        grid[row][col] = cell;
+        if (previous.getValue() == maxValue && cell.getValue() < maxValue) {
+            // Another tile may still hold the old maximum.
+            recomputeDerivedValues();
+            return;
+        }
+        if (previous.isEmpty() != cell.isEmpty()) {
             emptyCount += cell.isEmpty() ? 1 : -1;
         }
-        grid[row][col] = cell;
-        // Keep the largest value up to date
         maxValue = Math.max(maxValue, cell.getValue());
     }
 
