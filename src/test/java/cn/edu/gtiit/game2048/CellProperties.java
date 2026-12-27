@@ -32,5 +32,31 @@ public class CellProperties {
         assertEquals(a.canMergeWith(b), b.canMergeWith(a));
     }
 
-    // TODO (Lab 2): add your own properties of Cell.
+    @Property
+    public void canMergeWithIsFalseForEmptyCells(@From(CellGenerator.class) Cell a, @From(CellGenerator.class) Cell b) {
+        if (a.isEmpty() || b.isEmpty()) {
+            assertFalse(a.canMergeWith(b));
+        }
+    }
+    @Property
+    public void canMergeWithIsTrueForEqualNonEmptyCells(@From(CellGenerator.class) Cell a, @From(CellGenerator.class) Cell b) {
+        if (!a.isEmpty() && !b.isEmpty() && a.getValue() == b.getValue()) {
+            assertTrue(a.canMergeWith(b));
+        }
+    }
+    @Property
+    public void canMergeWithIsFalseForUnequalNonEmptyCells(@From(CellGenerator.class) Cell a, @From(CellGenerator.class) Cell b) {
+        if (!a.isEmpty() && !b.isEmpty() && a.getValue() != b.getValue()) {
+            assertFalse(a.canMergeWith(b));
+        }
+    }
+
+    @Property
+    public void mergeWithProducesCorrectValue(@From(CellGenerator.class) Cell a, @From(CellGenerator.class) Cell b) {
+        if (a.canMergeWith(b)) {
+            Cell merged = a.mergeWith(b);
+            assertEquals(a.getValue() + b.getValue(), merged.getValue());
+            assertTrue(merged.repOK());
+        }
+    }
 }
