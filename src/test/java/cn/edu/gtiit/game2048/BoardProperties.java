@@ -3,14 +3,16 @@ package cn.edu.gtiit.game2048;
 import cn.edu.gtiit.game2048.Board.Direction;
 import com.pholser.junit.quickcheck.From;
 import com.pholser.junit.quickcheck.Property;
+import com.pholser.junit.quickcheck.generator.GenerationStatus;
+import com.pholser.junit.quickcheck.generator.Generator;
 import com.pholser.junit.quickcheck.generator.InRange;
+import com.pholser.junit.quickcheck.random.SourceOfRandomness;
 import com.pholser.junit.quickcheck.runner.JUnitQuickcheck;
 import org.junit.runner.RunWith;
 
 import static cn.edu.gtiit.game2048.Boards.sum;
 import static cn.edu.gtiit.game2048.Boards.values;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.*;
 import static org.junit.Assume.assumeTrue;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
@@ -68,5 +70,30 @@ public class BoardProperties {
         assertTrue(changed);
         assertEquals(2048, board.getScore());
         assertTrue(board.repOK());
+    }
+
+    private static class DirectionGenerator extends Generator<Direction> {
+
+        protected DirectionGenerator(Class<Direction> type) {
+            super(type);
+        }
+
+        private static final Direction[] directions = new Direction[] {Direction.LEFT, Direction.RIGHT, Direction.UP, Direction.DOWN};
+
+        @Override
+        public Direction generate(SourceOfRandomness random, GenerationStatus status) {
+            return random.choose(directions);
+        }
+    }
+
+    @Property
+    public void moveBoard(@From(GridGenerator.class) Grid grid, @From(DirectionGenerator.class) Direction direction) {
+        Board board = grid.toBoard();
+        board.move(direction);
+        assertTrue(board.repOK());
+
+        Board original = new Board(board);
+        assertTrue(original.repOK());
+        assertNotEquals(board.move(direction), original.equals(board));
     }
 }
