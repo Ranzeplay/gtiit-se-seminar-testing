@@ -302,6 +302,9 @@ public final class Board {
         if (cell == null) {
             throw new IllegalArgumentException("Cell cannot be null");
         }
+        if (grid[row][col].isEmpty() != cell.isEmpty()) {
+            emptyCount += cell.isEmpty() ? 1 : -1;
+        }
         grid[row][col] = cell;
         // Keep the largest value up to date
         maxValue = Math.max(maxValue, cell.getValue());
