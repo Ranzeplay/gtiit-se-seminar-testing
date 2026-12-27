@@ -36,4 +36,16 @@ public class BoardProperties {
     }
 
     // TODO (Lab 2): add your own properties of Board.
+    @Property
+    public void constructorMaintainGivenBoard(@From(GridGenerator.class) Grid grid) {
+        Board board = Board.of(grid.cells());
+
+        assertTrue(board.repOK());
+        assertEquals(board.getSize(), grid.size());
+        for (int i = 0; i < board.getSize(); i++) {
+            for (int j = 0; j < board.getSize(); j++) {
+                assertEquals(grid.cells()[i][j], board.getCell(i, j).getValue());
+            }
+        }
+    }
 }
