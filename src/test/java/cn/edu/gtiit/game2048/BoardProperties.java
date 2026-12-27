@@ -175,4 +175,36 @@ public class BoardProperties {
         }
         assertEquals(count, board.getEmptyPositions().size());
     }
+
+    private static class DirectionSeriesGenerator extends Generator<Direction[]> {
+
+        protected DirectionSeriesGenerator(Class<Direction[]> type) {
+            super(type);
+        }
+
+        private static final Direction[] directions = new Direction[]{Direction.LEFT, Direction.RIGHT, Direction.UP, Direction.DOWN};
+
+        @Override
+        public Direction[] generate(SourceOfRandomness random, GenerationStatus status) {
+            int amount = random.nextInt(0, 100);
+            Direction[] result = new Direction[amount];
+            for (int i = 0; i < amount; i++) {
+                result[i] = random.choose(directions);
+            }
+            return result;
+        }
+    }
+
+    @Property
+    public void moveBoardMulti(@From(GridGenerator.class) Grid grid, @From(DirectionSeriesGenerator.class) Direction[] directions) {
+        Board board = grid.toBoard();
+        for (Direction direction : directions) {
+            assertTrue(board.repOK());
+            if(!board.move(direction)) {
+                break;
+            }
+        }
+
+        assertTrue(board.repOK());
+    }
 }
