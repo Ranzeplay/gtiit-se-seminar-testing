@@ -26,7 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 @RunWith(JUnitQuickcheck.class)
 public class BoardProperties {
 
-    /** Enums such as {@link Direction} need no generator: junit-quickcheck picks a constant. */
+    /**
+     * Enums such as {@link Direction} need no generator: junit-quickcheck picks a constant.
+     */
     @Property
     public void movesKeepTheSumOfTheTiles(@From(GridGenerator.class) Grid grid, Direction direction) {
         int[][] cells = grid.cells();
@@ -53,7 +55,7 @@ public class BoardProperties {
         }
     }
 
-        @Property
+    @Property
     public void moveLeftMergesTwo1024TilesInto2048(
             @InRange(minInt = 0, maxInt = 3) int row,
             @InRange(minInt = 0, maxInt = 2) int col) {
@@ -78,7 +80,7 @@ public class BoardProperties {
             super(type);
         }
 
-        private static final Direction[] directions = new Direction[] {Direction.LEFT, Direction.RIGHT, Direction.UP, Direction.DOWN};
+        private static final Direction[] directions = new Direction[]{Direction.LEFT, Direction.RIGHT, Direction.UP, Direction.DOWN};
 
         @Override
         public Direction generate(SourceOfRandomness random, GenerationStatus status) {
@@ -95,5 +97,26 @@ public class BoardProperties {
         Board original = new Board(board);
         assertTrue(original.repOK());
         assertNotEquals(board.move(direction), original.equals(board));
+    }
+
+    @Property
+    public void computerPlacement(@From(GridGenerator.class) Grid grid) {
+        Board board = grid.toBoard();
+        assertTrue(board.repOK());
+        Board original = new Board(board);
+        board.addRandomTile();
+        assertTrue(board.repOK());
+
+        // Only 1 tile changed, from 0
+        int changed = 0;
+        for (int i = 0; i < board.getSize(); i++) {
+            for (int j = 0; j < board.getSize(); j++) {
+                if(board.getCell(i, j) != original.getCell(i, j)) {
+                    assertEquals(0, original.getCell(i, j).getValue());
+                    changed++;
+                }
+            }
+        }
+        assertEquals(1, changed);
     }
 }
