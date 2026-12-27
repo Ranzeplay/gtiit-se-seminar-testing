@@ -104,7 +104,7 @@ public class BoardProperties {
         Board board = grid.toBoard();
         assertTrue(board.repOK());
         Board original = new Board(board);
-        board.addRandomTile();
+        boolean state = board.addRandomTile();
         assertTrue(board.repOK());
 
         // Only 1 tile changed, from 0
@@ -117,6 +117,6 @@ public class BoardProperties {
                 }
             }
         }
-        assertEquals(1, changed);
+        assertEquals(changed, state ? 1 : 0);
     }
 }
