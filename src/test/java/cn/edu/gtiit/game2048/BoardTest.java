@@ -1086,4 +1086,14 @@ class BoardTest {
         assertTrue(board.getEmptyPositions().isEmpty());
         assertTrue(board.repOK(), "The cached empty count must be zero");
     }
+
+    @Test
+    void setCellLowersMaximumWhenReplacingOnlyLargestTile() {
+        Board board = Board.of(new int[][]{{4}});
+
+        board.setCell(0, 0, new Cell(2));
+
+        assertEquals(2, board.getMaxValue());
+        assertTrue(board.repOK(), "The cached maximum must drop from 4 to 2");
+    }
 }

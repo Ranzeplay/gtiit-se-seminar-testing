@@ -250,4 +250,22 @@ public class BoardProperties {
             assertTrue(board.repOK());
         }
     }
+
+    @Property
+    public void setCellKeepsMaximumConsistent(@InRange(minInt = 2, maxInt = 30) int exponent) {
+        int maximum = 1 << exponent;
+        Board board = Board.of(new int[][]{{maximum, maximum}, {0, 0}});
+
+        board.setCell(0, 0, new Cell(maximum / 2));
+        assertEquals(maximum, board.getMaxValue());
+        assertTrue(board.repOK());
+
+        board.setCell(0, 1, Cell.EMPTY);
+        assertEquals(maximum / 2, board.getMaxValue());
+        assertTrue(board.repOK());
+
+        board.setCell(0, 0, Cell.EMPTY);
+        assertEquals(0, board.getMaxValue());
+        assertTrue(board.repOK());
+    }
 }
