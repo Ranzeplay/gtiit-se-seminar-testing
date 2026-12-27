@@ -119,4 +119,36 @@ public class BoardProperties {
         }
         assertEquals(changed, state ? 1 : 0);
     }
+
+    @Property
+    public void winningBoard(@From(GridGenerator.class) Grid grid) {
+        Board board = grid.toBoard();
+        assumeTrue(board.isWinningBoard());
+
+        for (int i = 0; i < board.getSize(); i++) {
+            for (int j = 0; j < board.getSize(); j++) {
+                if(board.getCell(i, j).getValue() == Board.WINNING_VALUE) {
+                    return;
+                }
+            }
+        }
+        fail("Not winning formation");
+    }
+
+    @Property
+    public void losingBoard(@From(GridGenerator.class) Grid grid) {
+        Board board = grid.toBoard();
+        assumeTrue(board.isLosingBoard());
+
+        assertFalse(board.moveUp());
+        assertFalse(board.moveDown());
+        assertFalse(board.moveLeft());
+        assertFalse(board.moveRight());
+
+        for (int i = 0; i < board.getSize(); i++) {
+            for (int j = 0; j < board.getSize(); j++) {
+                assertNotEquals(Board.WINNING_VALUE, board.getCell(i, j).getValue());
+            }
+        }
+    }
 }
