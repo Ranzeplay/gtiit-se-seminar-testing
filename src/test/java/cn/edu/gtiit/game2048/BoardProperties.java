@@ -236,4 +236,18 @@ public class BoardProperties {
         }
         return mirrored;
     }
+
+    @Property
+    public void setCellKeepsEmptyCountConsistent(@InRange(minInt = 1, maxInt = 30) int exponent) {
+        int value = 1 << exponent;
+        // Keep the maximum in the adjacent cell so these writes only test occupancy.
+        Board board = Board.of(new int[][]{{0, value}, {0, 0}});
+
+        for (Cell next : new Cell[]{new Cell(value), new Cell(2), Cell.EMPTY, Cell.EMPTY}) {
+            board.setCell(0, 0, next);
+            assertEquals(next, board.getCell(0, 0));
+            assertEquals(next.isEmpty() ? 3 : 2, board.getEmptyPositions().size());
+            assertTrue(board.repOK());
+        }
+    }
 }

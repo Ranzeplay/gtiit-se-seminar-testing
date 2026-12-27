@@ -1076,4 +1076,14 @@ class BoardTest {
         assertEquals(2048, board.getScore());
         assertTrue(board.isWinningBoard());
     }
+
+    @Test
+    void setCellUpdatesEmptyCountWhenFillingLastSpace() {
+        Board board = Board.of(new int[][]{{0}});
+
+        board.setCell(0, 0, new Cell(2));
+
+        assertTrue(board.getEmptyPositions().isEmpty());
+        assertTrue(board.repOK(), "The cached empty count must be zero");
+    }
 }
