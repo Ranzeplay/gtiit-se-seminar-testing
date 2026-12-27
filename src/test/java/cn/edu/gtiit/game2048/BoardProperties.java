@@ -13,6 +13,7 @@ import org.junit.runner.RunWith;
 import static cn.edu.gtiit.game2048.Boards.sum;
 import static cn.edu.gtiit.game2048.Boards.values;
 import static org.junit.Assert.*;
+import static org.junit.Assume.assumeFalse;
 import static org.junit.Assume.assumeTrue;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
@@ -150,5 +151,28 @@ public class BoardProperties {
                 assertNotEquals(Board.WINNING_VALUE, board.getCell(i, j).getValue());
             }
         }
+    }
+
+    @Property
+    public void notFullImpliesMovableNonLosing(@From(GridGenerator.class) Grid grid) {
+        Board board = grid.toBoard();
+        assumeFalse(board.getEmptyPositions().isEmpty());
+
+        assertTrue(board.moveUp() || board.moveDown() || board.moveLeft() || board.moveRight());
+        assertFalse(board.isLosingBoard());
+    }
+
+    @Property
+    public void getEmptyPositionsCountAll(@From(GridGenerator.class) Grid grid) {
+        Board board = grid.toBoard();
+        int count = 0;
+        for (int i = 0; i < board.getSize(); i++) {
+            for (int j = 0; j < board.getSize(); j++) {
+                if (board.getCell(i, j).getValue() == 0) {
+                    count++;
+                }
+            }
+        }
+        assertEquals(count, board.getEmptyPositions().size());
     }
 }
