@@ -8,7 +8,7 @@ Team members:
 |---|---|---|---|---|---|
 | `randoop-v1` | no | 2,000 | 0 | 891 | None. Reviewing expected exceptions revealed two bugs. |
 | `randoop-v2` | yes | 223 | 5 | 101 | One. The copy constructor leaves `maxValue` at 0 on non-empty boards. |
-| After the fixes (`final`) | yes | | | | |
+| [After the fixes (`final`)](#new-regression-suite) | yes | 2,000 | 0 | 995 | None. All 995 generated regression tests passed. |
 
 ### Phase 1 results
 
@@ -60,7 +60,7 @@ have equal hash codes, so this failure comes from the test's expectation.
 
 ### Phase 2 results
 
-All five [error tests](src/randoop/java/randoopTests/ErrorTest0.java#L24) violated the same
+All five [error tests](https://github.com/Ranzeplay/gtiit-se-seminar-testing/blob/18937d10a5062753a9287a671484f511e136bac8/src/randoop/java/randoopTests/ErrorTest0.java#L24) violated the same
 `@CheckRep` contract. In every case the original board passed `repOK()`. The largest tile in
 the copy was 4, but its `maxValue` field was 0.
 
@@ -74,11 +74,11 @@ preserved the failure in each case.
 
 | Error test | Setup and operation statements | Calls removed |
 |---|---:|---|
-| [`test1`](src/randoop/java/randoopTests/ErrorTest0.java#L24) | 2 | None. The copy fails immediately. |
-| [`test2`](src/randoop/java/randoopTests/ErrorTest0.java#L34) | 5 | Move down and right, then check for a win. |
-| [`test3`](src/randoop/java/randoopTests/ErrorTest0.java#L47) | 5 | Move down, right and left. |
-| [`test4`](src/randoop/java/randoopTests/ErrorTest0.java#L60) | 6 | Move down and right, read the score and check for a win. |
-| [`test5`](src/randoop/java/randoopTests/ErrorTest0.java#L74) | 9 | Move down and right, add two tiles, check for empty cells twice and read the size. |
+| [`test1`](https://github.com/Ranzeplay/gtiit-se-seminar-testing/blob/18937d10a5062753a9287a671484f511e136bac8/src/randoop/java/randoopTests/ErrorTest0.java#L24) | 2 | None. The copy fails immediately. |
+| [`test2`](https://github.com/Ranzeplay/gtiit-se-seminar-testing/blob/18937d10a5062753a9287a671484f511e136bac8/src/randoop/java/randoopTests/ErrorTest0.java#L34) | 5 | Move down and right, then check for a win. |
+| [`test3`](https://github.com/Ranzeplay/gtiit-se-seminar-testing/blob/18937d10a5062753a9287a671484f511e136bac8/src/randoop/java/randoopTests/ErrorTest0.java#L47) | 5 | Move down, right and left. |
+| [`test4`](https://github.com/Ranzeplay/gtiit-se-seminar-testing/blob/18937d10a5062753a9287a671484f511e136bac8/src/randoop/java/randoopTests/ErrorTest0.java#L60) | 6 | Move down and right, read the score and check for a win. |
+| [`test5`](https://github.com/Ranzeplay/gtiit-se-seminar-testing/blob/18937d10a5062753a9287a671484f511e136bac8/src/randoop/java/randoopTests/ErrorTest0.java#L74) | 9 | Move down and right, add two tiles, check for empty cells twice and read the size. |
 
 The [reduced unit test](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L998) uses one tile
 and no random placement. Only the last assertion fails.
@@ -93,7 +93,7 @@ assertTrue(new Board(original).repOK());
 
 All 101 regression tests passed. They contain 1 to 27 setup and operation statements each
 (median 5), counted as in Phase 1. The assertions record return values, strings, enum constants
-and non-null references. For example, [`test099`](src/randoop/java/randoopTests/RegressionTest0.java#L1782)
+and non-null references. For example, [`test099`](https://github.com/Ranzeplay/gtiit-se-seminar-testing/blob/18937d10a5062753a9287a671484f511e136bac8/src/randoop/java/randoopTests/RegressionTest0.java#L1782)
 checks that `addRandomTile()` and `moveRight()` both returned `true`.
 
 Of the 27 tests that expect exceptions, 17 agree with the specification. The other 10
@@ -101,8 +101,8 @@ preserve the two bugs identified in Phase 1.
 
 | Operation | Expected exception in the generated test | Tests | Allowed by the specification? |
 |---|---|---:|---|
-| [`Board.equals` with another type](src/randoop/java/randoopTests/RegressionTest0.java#L88) | `ClassCastException` | 9 | No. The comparison should return `false`. |
-| [`Board(1, 0L)`](src/randoop/java/randoopTests/RegressionTest0.java#L1769) | `IllegalArgumentException` | 1 | No. One tile fits. |
+| [`Board.equals` with another type](https://github.com/Ranzeplay/gtiit-se-seminar-testing/blob/18937d10a5062753a9287a671484f511e136bac8/src/randoop/java/randoopTests/RegressionTest0.java#L88) | `ClassCastException` | 9 | No. The comparison should return `false`. |
+| [`Board(1, 0L)`](https://github.com/Ranzeplay/gtiit-se-seminar-testing/blob/18937d10a5062753a9287a671484f511e136bac8/src/randoop/java/randoopTests/RegressionTest0.java#L1769) | `IllegalArgumentException` | 1 | No. One tile fits. |
 | `Board(0, 100L)` | `IllegalArgumentException` | 1 | Yes. The size must be positive. |
 | `Cell(int)` with 1, 10, 97 or 100 | `IllegalArgumentException` | 4 | Yes. These values cannot represent tiles. |
 | `Cell.mergeWith` on two empty cells | `IllegalArgumentException` | 2 | Yes. Empty cells cannot merge. |
@@ -421,12 +421,58 @@ A dash marks a result still to be evaluated in Phase 3.
 
 ## 7. Regression (Phase 5)
 
-How many of the regression tests generated in `randoop-v2` failed on your fixed code? Group the failures by
-cause, and say for each group whether it is a regression or a frozen bug.
+### Phase 2 tests on the fixed code
 
-| Cause | Failing tests | Regression or frozen bug? |
-|---|---|---|
-| | | |
+We ran `mvn test -Prandoop` on [`0161eb3`](https://github.com/Ranzeplay/gtiit-se-seminar-testing/commit/0161eb3b8dc9fc19714a4c3340b242078b515d21)
+with the [original Phase 2 tests](https://github.com/Ranzeplay/gtiit-se-seminar-testing/tree/18937d10a5062753a9287a671484f511e136bac8/src/randoop/java/randoopTests) unchanged.
+Of the 101 regression tests, **91 passed and 10 failed**. All five error tests and
+all 154 other tests passed. Both groups of failures came from old tests that expected
+exceptions. The corrected methods returned normally, so the tests reached their own
+`Assert.fail()` calls.
+
+| Cause | Failing methods in `RegressionTest0` | Count | Classification and evidence |
+|---|---|---:|---|
+| [#7](https://github.com/Ranzeplay/gtiit-se-seminar-testing/issues/7) · Comparing a board with another type | [`test007`](https://github.com/Ranzeplay/gtiit-se-seminar-testing/blob/18937d10a5062753a9287a671484f511e136bac8/src/randoop/java/randoopTests/RegressionTest0.java#L88-L100), `test026`, `test032`, `test034`, `test049`, `test066`, `test068`, `test071`, `test101` | 9 | **Frozen bug.** The old cast threw `ClassCastException`. The [type check](https://github.com/Ranzeplay/gtiit-se-seminar-testing/commit/2439a93dd109d0d6fcd7695f5e2840f8bea924fa) makes `equals` return `false`, as the equality contract requires. |
+| [#8](https://github.com/Ranzeplay/gtiit-se-seminar-testing/issues/8) · Constructing `new Board(1, 0L)` | [`test098`](https://github.com/Ranzeplay/gtiit-se-seminar-testing/blob/18937d10a5062753a9287a671484f511e136bac8/src/randoop/java/randoopTests/RegressionTest0.java#L1769-L1779) | 1 | **Frozen bug.** The old code called `nextInt(0)` and threw `IllegalArgumentException`. The [corrected bound](https://github.com/Ranzeplay/gtiit-se-seminar-testing/commit/48650de8f8f2f11d6016f29517b986f64cb063cc) lets the constructor fill the only cell. A 1 × 1 board is valid. |
+
+We replayed the two examples directly. In `test007`, comparing the board with the
+character `'#'` returned `false`. In `test098`, the board held one 2, had score 0
+and passed `repOK()`. The 10 failures therefore revealed **no new regressions**.
+The hand-written tests
+[`boardIncomparability`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L356)
+and [`oneByOneBoardAddsOnlyOneRandomTile`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L728)
+check the required outcomes directly.
+
+### New regression suite
+
+The [new suite](src/randoop/java/randoopTests/RegressionTest.java) contains
+**995 regression tests** from 2,000 generated sequences. Randoop produced no error tests.
+`mvn test -Prandoop` passed all **1,149 tests** with zero failures, errors or skips.
+This includes 500 tests in `RegressionTest0`, 495 in `RegressionTest1` and the 154
+other tests.
+
+The new suite checks both corrected behaviours. [`test039`](src/randoop/java/randoopTests/RegressionTest0.java#L1023-L1043)
+asserts that comparing a board with the character `'a'` returns `false`.
+[`test415`](src/randoop/java/randoopTests/RegressionTest0.java#L12730-L12736)
+reuses the exact input from the old `test098`, `new Board(1, 0L)`, and checks that
+the largest tile is 2.
+
+#### Reproducing the run
+
+With the project defaults, Randoop 4.3.4 generated 1,573 sequences before its
+100-second limit. All 780 regression tests from that run passed in JUnit 4.13.2.
+
+To reach the 2,000-sequence target, we removed the overall time limit. With seeds 0
+and 7, Randoop reused the winning value as the size in `new Board(2048, seed)`.
+Constructing a board with 4,194,304 cells triggered Randoop's separate 10-second
+inactivity check. For the final run we omitted the `Board.WINNING_VALUE` field
+from generation and kept the same methods, constructors, literals and invariant
+checks. The following command reproduces the generation settings.
+
+```bash
+scripts/run-randoop.sh --randomseed=0 --deterministic=true --time-limit=0 \
+    --omit-field=cn.edu.gtiit.game2048.Board.WINNING_VALUE --progressintervalsteps=100
+```
 
 ## 8. Reflection
 
