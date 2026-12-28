@@ -4,15 +4,13 @@ import com.pholser.junit.quickcheck.From;
 import com.pholser.junit.quickcheck.Property;
 import com.pholser.junit.quickcheck.generator.InRange;
 import com.pholser.junit.quickcheck.runner.JUnitQuickcheck;
-import org.hamcrest.CoreMatchers;
 import org.junit.runner.RunWith;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
-
-import org.junit.Assume;
+import static org.junit.Assume.assumeTrue;
 
 /**
  * Sample properties of {@link Cell}. Each {@code @Property} method runs 100 times, on
@@ -44,35 +42,35 @@ public class CellProperties {
     }
 
     @Property
-    public void canMergeWithIsFalseForEmptyCells(@From(CellGenerator.class) Cell a, @From(CellGenerator.class) Cell b) {
-        Assume.assumeFalse(a.isEmpty());
-        Assume.assumeFalse(b.isEmpty());
-
-        assertFalse(a.canMergeWith(b));
+    public void canMergeWithIsFalseForEmptyCells(@From(CellGenerator.class) Cell other) {
+        assertFalse(Cell.EMPTY.canMergeWith(other));
+        assertFalse(other.canMergeWith(Cell.EMPTY));
     }
+
     @Property
-    public void canMergeWithIsTrueForEqualNonEmptyCells(@From(CellGenerator.class) Cell a, @From(CellGenerator.class) Cell b) {
-        Assume.assumeFalse(a.isEmpty());
-        Assume.assumeFalse(b.isEmpty());
-        Assume.assumeThat(a.getValue(), CoreMatchers.is(b.getValue()));
-
-        assertTrue(a.canMergeWith(b));
+    public void canMergeWithIsTrueForEqualNonEmptyCells(@InRange(minInt = 1, maxInt = 30) int exponent) {
+        int value = 1 << exponent;
+        assertTrue(new Cell(value).canMergeWith(new Cell(value)));
     }
+
     @Property
     public void canMergeWithIsFalseForUnequalNonEmptyCells(@From(CellGenerator.class) Cell a, @From(CellGenerator.class) Cell b) {
-        Assume.assumeFalse(a.isEmpty());
-        Assume.assumeFalse(b.isEmpty());
-        Assume.assumeThat(a.getValue(), CoreMatchers.not(b.getValue()));
+        assumeTrue(!a.isEmpty() && !b.isEmpty() && a.getValue() != b.getValue());
 
         assertFalse(a.canMergeWith(b));
     }
 
     @Property
-    public void mergeWithProducesCorrectValue(@From(CellGenerator.class) Cell a, @From(CellGenerator.class) Cell b) {
-        Assume.assumeTrue(a.canMergeWith(b));
-
+    public void mergeWithProducesCorrectValue(@InRange(minInt = 1, maxInt = 30) int exponent) {
+        int value = 1 << exponent;
+        Cell a = new Cell(value);
+        Cell b = new Cell(value);
+        if (value == Cell.MAX_VALUE) {
+            assertThrows(IllegalArgumentException.class, () -> a.mergeWith(b));
+            return;
+        }
         Cell merged = a.mergeWith(b);
-        assertEquals(a.getValue() + b.getValue(), merged.getValue());
+        assertEquals(2 * value, merged.getValue());
         assertTrue(merged.repOK());
     }
 }

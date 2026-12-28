@@ -3,17 +3,16 @@ package cn.edu.gtiit.game2048;
 import cn.edu.gtiit.game2048.Board.Direction;
 import com.pholser.junit.quickcheck.From;
 import com.pholser.junit.quickcheck.Property;
-import com.pholser.junit.quickcheck.generator.GenerationStatus;
-import com.pholser.junit.quickcheck.generator.Generator;
 import com.pholser.junit.quickcheck.generator.InRange;
-import com.pholser.junit.quickcheck.random.SourceOfRandomness;
+import com.pholser.junit.quickcheck.generator.Size;
 import com.pholser.junit.quickcheck.runner.JUnitQuickcheck;
 import org.junit.runner.RunWith;
+
+import java.util.Arrays;
 
 import static cn.edu.gtiit.game2048.Boards.sum;
 import static cn.edu.gtiit.game2048.Boards.values;
 import static org.junit.Assert.*;
-import static org.junit.Assume.assumeFalse;
 import static org.junit.Assume.assumeTrue;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
@@ -32,25 +31,35 @@ public class BoardProperties {
      */
     @Property
     public void movesKeepTheSumOfTheTiles(@From(GridGenerator.class) Grid grid, Direction direction) {
-        int[][] cells = grid.cells();
+        moveAndCheck(grid.toBoard(), direction);
+    }
+
+    // Recompute the possible merges and accumulated score before each step in a sequence.
+    private static boolean moveAndCheck(Board board, Direction direction) {
+        int[][] before = values(board);
+        int score = board.getScore();
         boolean horizontal = direction == Direction.LEFT || direction == Direction.RIGHT;
-        Boards.AxisMoves moves = Boards.axisMoves(cells, horizontal);
-        Board board = grid.toBoard();
-        if (!moves.representable()) {
+        Boards.AxisMoves moves = Boards.axisMoves(before, horizontal);
+        long expectedScore = score + moves.points();
+        if (expectedScore > Integer.MAX_VALUE) {
             Class<? extends RuntimeException> expected = moves.largestPair() == Cell.MAX_VALUE
                     ? IllegalArgumentException.class : ArithmeticException.class;
             assertThrows(expected, () -> board.move(direction));
-            assertArrayEquals(cells, values(board));
-            assertEquals(0, board.getScore());
-        } else {
-            board.move(direction);
-            assertEquals(moves.points(), board.getScore());
+            assertArrayEquals(before, values(board));
+            assertEquals(score, board.getScore());
+            assertTrue(board.repOK());
+            return false;
         }
-        assertEquals(sum(cells), sum(values(board)));
+
+        boolean changed = board.move(direction);
+        int[][] after = values(board);
+        assertEquals(!Arrays.deepEquals(before, after), changed);
+        assertEquals(expectedScore, board.getScore());
+        assertEquals(sum(before), sum(after));
         assertTrue(board.repOK());
+        return changed;
     }
 
-    // TODO (Lab 2): add your own properties of Board.
     @Property
     public void constructorMaintainGivenBoard(@From(GridGenerator.class) Grid grid) {
         Board board = Board.of(grid.cells());
@@ -83,29 +92,15 @@ public class BoardProperties {
         assertTrue(board.repOK());
     }
 
-    private static class DirectionGenerator extends Generator<Direction> {
-
-        protected DirectionGenerator(Class<Direction> type) {
-            super(type);
-        }
-
-        private static final Direction[] directions = new Direction[]{Direction.LEFT, Direction.RIGHT, Direction.UP, Direction.DOWN};
-
-        @Override
-        public Direction generate(SourceOfRandomness random, GenerationStatus status) {
-            return random.choose(directions);
-        }
-    }
-
     @Property
-    public void moveBoard(@From(GridGenerator.class) Grid grid, @From(DirectionGenerator.class) Direction direction) {
+    public void moveBoard(@From(GridGenerator.class) Grid grid, Direction direction) {
         Board board = grid.toBoard();
-        board.move(direction);
-        assertTrue(board.repOK());
+        moveAndCheck(board, direction);
 
         Board original = new Board(board);
         assertTrue(original.repOK());
-        assertNotEquals(board.move(direction), original.equals(board));
+        boolean changed = moveAndCheck(board, direction);
+        assertEquals(changed, !original.equals(board));
     }
 
     @Property
@@ -131,43 +126,52 @@ public class BoardProperties {
 
     @Property
     public void winningBoard(@From(GridGenerator.class) Grid grid) {
-        Board board = grid.toBoard();
-        assumeTrue(board.isWinningBoard());
+        boolean won = Arrays.stream(grid.cells()).flatMapToInt(Arrays::stream)
+                .anyMatch(value -> value >= Board.WINNING_VALUE);
+        assertEquals(won, grid.toBoard().isWinningBoard());
+    }
 
-        for (int i = 0; i < board.getSize(); i++) {
-            for (int j = 0; j < board.getSize(); j++) {
-                if(board.getCell(i, j).getValue() == Board.WINNING_VALUE) {
-                    return;
-                }
-            }
-        }
-        fail("Not winning formation");
+    private static boolean hasEmptyCell(int[][] cells) {
+        return Arrays.stream(cells).flatMapToInt(Arrays::stream).anyMatch(value -> value == 0);
     }
 
     @Property
     public void losingBoard(@From(GridGenerator.class) Grid grid) {
+        int[][] cells = grid.cells();
+        boolean lost = !hasEmptyCell(cells)
+                && !Boards.axisMoves(cells, true).adjacentPair()
+                && !Boards.axisMoves(cells, false).adjacentPair();
         Board board = grid.toBoard();
-        assumeTrue(board.isLosingBoard());
+        assertEquals(lost, board.isLosingBoard());
 
-        assertFalse(board.moveUp());
-        assertFalse(board.moveDown());
-        assertFalse(board.moveLeft());
-        assertFalse(board.moveRight());
-
-        for (int i = 0; i < board.getSize(); i++) {
-            for (int j = 0; j < board.getSize(); j++) {
-                assertNotEquals(Board.WINNING_VALUE, board.getCell(i, j).getValue());
+        if (lost) {
+            for (Direction direction : Direction.values()) {
+                assertFalse(moveAndCheck(board, direction));
             }
         }
     }
 
     @Property
     public void notFullImpliesMovableNonLosing(@From(GridGenerator.class) Grid grid) {
+        int[][] cells = grid.cells();
+        assumeTrue(hasEmptyCell(cells));
         Board board = grid.toBoard();
-        assumeFalse(board.getEmptyPositions().isEmpty());
-
-        assertTrue(board.moveUp() || board.moveDown() || board.moveLeft() || board.moveRight());
+        assertFalse(board.isFull());
+        assertTrue(board.hasEmptyCells());
         assertFalse(board.isLosingBoard());
+
+        // An empty board has no tiles to slide. An overflowing axis rejects both directions.
+        Boards.AxisMoves rows = Boards.axisMoves(cells, true);
+        Boards.AxisMoves columns = Boards.axisMoves(cells, false);
+        int expected = (rows.representable() ? rows.directions() : 0)
+                + (columns.representable() ? columns.directions() : 0);
+        int changed = 0;
+        for (Direction direction : Direction.values()) {
+            if (moveAndCheck(grid.toBoard(), direction)) {
+                changed++;
+            }
+        }
+        assertEquals(expected, changed);
     }
 
     @Property
@@ -184,36 +188,13 @@ public class BoardProperties {
         assertEquals(count, board.getEmptyPositions().size());
     }
 
-    private static class DirectionSeriesGenerator extends Generator<Direction[]> {
-
-        protected DirectionSeriesGenerator(Class<Direction[]> type) {
-            super(type);
-        }
-
-        private static final Direction[] directions = new Direction[]{Direction.LEFT, Direction.RIGHT, Direction.UP, Direction.DOWN};
-
-        @Override
-        public Direction[] generate(SourceOfRandomness random, GenerationStatus status) {
-            int amount = random.nextInt(0, 100);
-            Direction[] result = new Direction[amount];
-            for (int i = 0; i < amount; i++) {
-                result[i] = random.choose(directions);
-            }
-            return result;
-        }
-    }
-
     @Property
-    public void moveBoardMulti(@From(GridGenerator.class) Grid grid, @From(DirectionSeriesGenerator.class) Direction[] directions) {
+    public void moveBoardMulti(@From(GridGenerator.class) Grid grid, Direction @Size(min = 1, max = 100) [] directions) {
         Board board = grid.toBoard();
-        for (Direction direction : directions) {
-            assertTrue(board.repOK());
-            if(!board.move(direction)) {
-                break;
-            }
-        }
-
         assertTrue(board.repOK());
+        for (Direction direction : directions) {
+            moveAndCheck(board, direction);
+        }
     }
 
     @Property(trials = 500)

@@ -242,20 +242,34 @@ With QuickCheck seed 42, a separate check of points earned by moving left shrank
 The original sum check for right moves shrank a 7 × 7 failure to
 `[[1073741824, 1073741824], [0, 0]]` with the same seed. Originally the merged tile was
 −2,147,483,648. After the [constructor fix](#minimum-integer-input), the merge throws
-`IllegalArgumentException`. The [sum property](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L34)
+`IllegalArgumentException`. The [sum property](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L33)
 now checks the points earned on success. It also checks that both [tile overflow](#tile-overflow)
 and [score overflow](#score-overflow) preserve the cells, score and invariant.
 
 ## 4. Properties
 
-| Class | Property | Kind (invariant, postcondition, metamorphic, consistency, sequences, ...) | Bugs it revealed |
-|---|---|---|---|
-| `Cell` | [`constructorRejectsValuesWithSignBitSet`](src/test/java/cn/edu/gtiit/game2048/CellProperties.java#L34) | The constructor must throw `IllegalArgumentException` when the sign bit of a generated cell value is set. | Setting the sign bit of 0 exposed the [minimum integer case](#minimum-integer-input). |
-| `Board` | [`movesKeepTheSumOfTheTiles` (extended sample)](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L34) | Preserve the tile sum and award the expected points on success. Keep the board unchanged on overflow. | Detected a stale maximum after a rightward merge, [partial updates](#tile-overflow) and a [negative score](#score-overflow). |
-| `Board` | [`moveLeftMergesTwo1024TilesInto2048`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L68) | Postcondition on the row, score and return value after moving two adjacent 1,024 tiles left | The two tiles stayed separate and the score remained 0 ([#11](#leftward-merges)). |
-| `Board` | [`movingLeftMirrorsMovingRight`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L220) | Metamorphic relation between a left move and a right move on the horizontally mirrored grid. The resulting grids must mirror each other, with equal scores and return values. | On `db560ae`, the right board failed `repOK()` (#10). On `9c08050`, the grids differed after a missed left merge (#11). The property passed after both fixes. |
-| `Board` | [`setCellKeepsEmptyCountConsistent`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L249) | The empty count must agree with the grid after each write, including repeated writes to an occupied or empty cell. | [The cached count](#empty-count-after-setcell) stayed unchanged when a tile filled an empty cell. |
-| `Board` | [`setCellKeepsMaximumConsistent`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L263) | The maximum must stay the same while a tied tile remains, fall when the last maximum is removed and reach zero when the board is empty. | [The cached maximum](#maximum-after-setcell) stayed too high after the last largest tile was cleared. |
+| Class | Property | Kind | What it checks | Findings |
+|---|---|---|---|---|
+| `Cell` | [`everyPowerOfTwoFromTwoUpIsAValidTile`](src/test/java/cn/edu/gtiit/game2048/CellProperties.java#L24) | Invariant | Powers from 2¹ to 2³⁰ round-trip through the constructor and satisfy the invariant. | None. |
+| `Cell` | [`constructorRejectsValuesWithSignBitSet`](src/test/java/cn/edu/gtiit/game2048/CellProperties.java#L32) | Invalid input | The constructor must throw `IllegalArgumentException` when the sign bit of a generated cell value is set. | Setting the sign bit of 0 exposed the [minimum integer case](#minimum-integer-input). |
+| `Cell` | [`canMergeWithIsSymmetric`](src/test/java/cn/edu/gtiit/game2048/CellProperties.java#L40) | Symmetry | Swapping the two cells preserves the merge decision. | None. |
+| `Cell` | [`canMergeWithIsFalseForEmptyCells`](src/test/java/cn/edu/gtiit/game2048/CellProperties.java#L45) | Postcondition | An empty cell cannot merge in either argument position. | The original property discarded empty cells. |
+| `Cell` | [`canMergeWithIsTrueForEqualNonEmptyCells`](src/test/java/cn/edu/gtiit/game2048/CellProperties.java#L51) | Postcondition | Equal nonempty tiles satisfy the matching rule. | None. |
+| `Cell` | [`canMergeWithIsFalseForUnequalNonEmptyCells`](src/test/java/cn/edu/gtiit/game2048/CellProperties.java#L57) | Postcondition | Unequal nonempty tiles cannot merge. | None. |
+| `Cell` | [`mergeWithProducesCorrectValue`](src/test/java/cn/edu/gtiit/game2048/CellProperties.java#L64) | Postcondition | A matching pair doubles in value. Two maximum tiles must raise `IllegalArgumentException`. | None. |
+| `Board` | [`movesKeepTheSumOfTheTiles` (extended sample)](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L33) | Invariant | Preserve the tile sum and award the expected points on success. Keep the board unchanged on overflow. | Detected a stale maximum after a rightward merge, [partial updates](#tile-overflow) and a [negative score](#score-overflow). |
+| `Board` | [`constructorMaintainGivenBoard`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L64) | Postcondition | The constructed board preserves the input size and values and satisfies the invariant. | None. |
+| `Board` | [`moveLeftMergesTwo1024TilesInto2048`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L77) | Postcondition | Postcondition on the row, score and return value after moving two adjacent 1,024 tiles left | The two tiles stayed separate and the score remained 0 ([#11](#leftward-merges)). |
+| `Board` | [`moveBoard`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L96) | Consistency | After moving twice in one direction, the second return value agrees with comparison to a copy made after the first move. | QuickCheck could not instantiate the custom direction generator. |
+| `Board` | [`computerPlacement`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L107) | Postcondition | A successful placement changes one empty cell. A failed placement leaves all cells untouched. | None. |
+| `Board` | [`winningBoard`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L128) | Consistency | The win query agrees with the presence of a tile worth at least 2,048. | The old property rejected `[[4096]]`. |
+| `Board` | [`losingBoard`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L139) | Consistency | A full grid with no equal neighbours is blocked in all four directions. | The old property rejected `[[2048]]`. |
+| `Board` | [`notFullImpliesMovableNonLosing`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L155) | Consistency | A non-full board is never lost. The number of successful moves agrees with the representable directions. | The old property required an empty board to move. |
+| `Board` | [`getEmptyPositionsCountAll`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L178) | Consistency | The position count equals the number of zeroes in the grid. | None. |
+| `Board` | [`moveBoardMulti`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L192) | Sequence | Check the invariant, return value, score and tile sum after each step of a sequence, including unchanged and rejected moves. | The custom sequence generator failed to start. The old loop also stopped at the first unchanged move. |
+| `Board` | [`movingLeftMirrorsMovingRight`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L201) | Metamorphic | Metamorphic relation between a left move and a right move on the horizontally mirrored grid. The resulting grids must mirror each other, with equal scores and return values. | On `db560ae`, the right board failed `repOK()` (#10). On `9c08050`, the grids differed after a missed left merge (#11). The property passed after both fixes. |
+| `Board` | [`setCellKeepsEmptyCountConsistent`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L230) | Invariant | The empty count must agree with the grid after each write, including repeated writes to an occupied or empty cell. | [The cached count](#empty-count-after-setcell) stayed unchanged when a tile filled an empty cell. |
+| `Board` | [`setCellKeepsMaximumConsistent`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L244) | Invariant | The maximum must stay the same while a tied tile remains, fall when the last maximum is removed and reach zero when the board is empty. | [The cached maximum](#maximum-after-setcell) stayed too high after the last largest tile was cleared. |
 
 ## 5. Bugs found
 
@@ -264,7 +278,7 @@ and [score overflow](#score-overflow) preserve the cells, score and invariant.
 | [#7](https://github.com/Ranzeplay/gtiit-se-seminar-testing/issues/7) | Comparing a board with an object of another type threw `ClassCastException`. | [`Board.equals`](src/main/java/cn/edu/gtiit/game2048/Board.java#L755) | Randoop v1 exception review and Lab 1 unit test | [`BoardTest.boardIncomparability`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L356) |
 | [#8](https://github.com/Ranzeplay/gtiit-se-seminar-testing/issues/8) | Tile placement excluded the last empty cell and threw `IllegalArgumentException` when it was the only one left. | [`Board.addRandomTile`](src/main/java/cn/edu/gtiit/game2048/Board.java#L683) | Randoop v1 exception review and unit tests | [`oneByOneBoardAddsOnlyOneRandomTile`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L728), [`addRandomTileCanSelectLastEmptyPosition`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L1042) |
 | [#9](https://github.com/Ranzeplay/gtiit-se-seminar-testing/issues/9) | Copying a non-empty board left `maxValue` at 0. | [`Board(Board)`](src/main/java/cn/edu/gtiit/game2048/Board.java#L173) | All five Randoop v2 error tests and a unit test | [`BoardTest.repOKAcceptsCopyOfNonEmptyBoard`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L998) |
-| [#10](https://github.com/Ranzeplay/gtiit-se-seminar-testing/issues/10) | A rightward merge left `maxValue` below the new maximum. | [`Board.moveRight`](src/main/java/cn/edu/gtiit/game2048/Board.java#L523) | JUnit-Quickcheck, [`movesKeepTheSumOfTheTiles`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L34) | [`BoardTest.moveRightUpdatesMaximumAfterMerge`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L1059) |
+| [#10](https://github.com/Ranzeplay/gtiit-se-seminar-testing/issues/10) | A rightward merge left `maxValue` below the new maximum. | [`Board.moveRight`](src/main/java/cn/edu/gtiit/game2048/Board.java#L523) | JUnit-Quickcheck, [`movesKeepTheSumOfTheTiles`](src/test/java/cn/edu/gtiit/game2048/BoardProperties.java#L33) | [`BoardTest.moveRightUpdatesMaximumAfterMerge`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L1059) |
 | [#11](https://github.com/Ranzeplay/gtiit-se-seminar-testing/issues/11) | A left move skipped pairs of equal tiles worth 1,024 or more. | [`Board.moveLeft`](src/main/java/cn/edu/gtiit/game2048/Board.java#L496) | [Move counts and a property checking points earned](#movement-checks) | [`BoardTest.moveLeftCreatesWinningTile`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L1071) |
 | [Minimum integer input](#minimum-integer-input) | The constructor accepted `Integer.MIN_VALUE` and created an invalid cell. | [`Cell(int)`](src/main/java/cn/edu/gtiit/game2048/Cell.java#L44) | Boundary check and QuickCheck property | [`CellTest.constructorRejectsIntegerMinValue`](src/test/java/cn/edu/gtiit/game2048/CellTest.java#L82) |
 | [Empty count after setCell](#empty-count-after-setcell) | Filling or clearing a cell left `emptyCount` unchanged. | [`Board.setCell`](src/main/java/cn/edu/gtiit/game2048/Board.java#L300) | Boundary check and QuickCheck property | [`BoardTest.setCellUpdatesEmptyCountWhenFillingLastSpace`](src/test/java/cn/edu/gtiit/game2048/BoardTest.java#L1083) |
@@ -439,4 +453,10 @@ Answer briefly.
    The [movement checks](#movement-checks) also exposed missed merges at the winning threshold.
 
 4. Did one of your properties turn out to be wrong? How did you notice?
+
+   Yes. QuickCheck reduced three failures to single-cell boards. On `[[4096]]` we had
+   checked for exactly 2,048. On `[[2048]]` the player had reached the target and also
+   had no legal move. On `[[0]]` there was space but no tile to slide. We now check
+   winning and losing independently and compare the possible moves with the input grid.
+
 5. Which technique would you use first on similar code, and why?
