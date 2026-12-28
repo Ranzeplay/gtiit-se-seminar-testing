@@ -474,7 +474,7 @@ public final class Board {
      * @return {@code true} if the board changed
      */
     public boolean moveLeft() {
-        Board previous = new Board(this);
+        Board next = new Board(this);
         for (int row = 0; row < size; row++) {
             // Collect the row, from left to right
             List<Cell> line = new ArrayList<>();
@@ -492,13 +492,10 @@ public final class Board {
             List<Cell> merged = new ArrayList<>();
             int i = 0;
             while (i < tiles.size()) {
-                if (i + 1 < tiles.size() && tiles.get(i).canMergeWith(tiles.get(i + 1)))
-                         {
+                if (i + 1 < tiles.size() && tiles.get(i).canMergeWith(tiles.get(i + 1))) {
                     Cell mergedCell = tiles.get(i).mergeWith(tiles.get(i + 1));
                     merged.add(mergedCell);
-                    score += mergedCell.getValue();
-                    emptyCount++;
-                    maxValue = Math.max(maxValue, mergedCell.getValue());
+                    next.recordMerge(mergedCell);
                     i += 2;
                 } else {
                     merged.add(tiles.get(i));
@@ -511,10 +508,10 @@ public final class Board {
             }
             // Write the row back, from left to right
             for (int col = 0; col < size; col++) {
-                grid[row][col] = merged.get(col);
+                next.grid[row][col] = merged.get(col);
             }
         }
-        return !this.equals(previous);
+        return applyMove(next);
     }
 
     /**
@@ -523,7 +520,7 @@ public final class Board {
      * @return {@code true} if the board changed
      */
     public boolean moveRight() {
-        Board previous = new Board(this);
+        Board next = new Board(this);
         for (int row = 0; row < size; row++) {
             // Collect the row, from right to left
             List<Cell> line = new ArrayList<>();
@@ -544,9 +541,7 @@ public final class Board {
                 if (i + 1 < tiles.size() && tiles.get(i).canMergeWith(tiles.get(i + 1))) {
                     Cell mergedCell = tiles.get(i).mergeWith(tiles.get(i + 1));
                     merged.add(mergedCell);
-                    score += mergedCell.getValue();
-                    maxValue = Math.max(maxValue, mergedCell.getValue());
-                    emptyCount++;
+                    next.recordMerge(mergedCell);
                     i += 2;
                 } else {
                     merged.add(tiles.get(i));
@@ -559,10 +554,10 @@ public final class Board {
             }
             // Write the row back, from right to left
             for (int k = 0; k < size; k++) {
-                grid[row][size - 1 - k] = merged.get(k);
+                next.grid[row][size - 1 - k] = merged.get(k);
             }
         }
-        return !this.equals(previous);
+        return applyMove(next);
     }
 
     /**
@@ -571,7 +566,7 @@ public final class Board {
      * @return {@code true} if the board changed
      */
     public boolean moveUp() {
-        Board previous = new Board(this);
+        Board next = new Board(this);
         for (int col = 0; col < size; col++) {
             // Collect the column, from top to bottom, skipping empty cells
             List<Cell> tiles = new ArrayList<>();
@@ -588,9 +583,7 @@ public final class Board {
                 if (last >= 0 && !lastWasMerged && merged.get(last).canMergeWith(tile)) {
                     Cell mergedCell = merged.get(last).mergeWith(tile);
                     merged.set(last, mergedCell);
-                    score += mergedCell.getValue();
-                    emptyCount++;
-                    maxValue = Math.max(maxValue, mergedCell.getValue());
+                    next.recordMerge(mergedCell);
                     lastWasMerged = true;
                 } else {
                     merged.add(tile);
@@ -603,10 +596,10 @@ public final class Board {
             }
             // Write the column back, from top to bottom
             for (int row = 0; row < size; row++) {
-                grid[row][col] = merged.get(row);
+                next.grid[row][col] = merged.get(row);
             }
         }
-        return !this.equals(previous);
+        return applyMove(next);
     }
 
     /**
@@ -615,7 +608,7 @@ public final class Board {
      * @return {@code true} if the board changed
      */
     public boolean moveDown() {
-        Board previous = new Board(this);
+        Board next = new Board(this);
         for (int col = 0; col < size; col++) {
             // Collect the column, from bottom to top
             List<Cell> line = new ArrayList<>();
@@ -636,9 +629,7 @@ public final class Board {
                 if (i + 1 < tiles.size() && tiles.get(i).canMergeWith(tiles.get(i + 1))) {
                     Cell mergedCell = tiles.get(i).mergeWith(tiles.get(i + 1));
                     merged.add(mergedCell);
-                    score += mergedCell.getValue();
-                    emptyCount++;
-                    maxValue = Math.max(maxValue, mergedCell.getValue());
+                    next.recordMerge(mergedCell);
                     i += 2;
                 } else {
                     merged.add(tiles.get(i));
@@ -651,10 +642,28 @@ public final class Board {
             }
             // Write the column back, from bottom to top
             for (int k = 0; k < size; k++) {
-                grid[size - 1 - k][col] = merged.get(k);
+                next.grid[size - 1 - k][col] = merged.get(k);
             }
         }
-        return !this.equals(previous);
+        return applyMove(next);
+    }
+
+    private void recordMerge(Cell mergedCell) {
+        score += mergedCell.getValue();
+        emptyCount++;
+        maxValue = Math.max(maxValue, mergedCell.getValue());
+    }
+
+    // A later merge can overflow, so publish the working copy only after every line succeeds.
+    private boolean applyMove(Board next) {
+        if (equals(next)) {
+            return false;
+        }
+        System.arraycopy(next.grid, 0, grid, 0, size);
+        score = next.score;
+        emptyCount = next.emptyCount;
+        maxValue = next.maxValue;
+        return true;
     }
 
     // ======================= RANDOM TILES =======================
