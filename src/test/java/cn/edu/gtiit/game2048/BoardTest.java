@@ -2,6 +2,8 @@ package cn.edu.gtiit.game2048;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import cn.edu.gtiit.game2048.Board.Direction;
 import cn.edu.gtiit.game2048.Board.Position;
@@ -1095,5 +1097,37 @@ class BoardTest {
 
         assertEquals(2, board.getMaxValue());
         assertTrue(board.repOK(), "The cached maximum must drop from 4 to 2");
+    }
+
+    @Test
+    void moveLeftPreservesBoardOnTileOverflow() {
+        int max = Cell.MAX_VALUE;
+        int[][] cells = new int[4][4];
+        cells[0] = new int[]{2, 2, max, max};
+        Board board = Board.of(cells);
+
+        assertThrows(IllegalArgumentException.class, board::moveLeft);
+
+        assertTrue(board.repOK());
+        assertEquals(0, board.getScore());
+        assertArrayEquals(cells, valuesOf(board));
+    }
+
+    @ParameterizedTest
+    @EnumSource(Direction.class)
+    void tileOverflowDoesNotCommitEarlierLines(Direction direction) {
+        int max = Cell.MAX_VALUE;
+        // Either axis starts with a legal merge and ends with a pair across a gap.
+        Board board = Board.of(new int[][]{
+                {2, 2, max},
+                {2, 0, 0},
+                {max, 0, max}
+        });
+        Board before = new Board(board);
+
+        assertThrows(IllegalArgumentException.class, () -> board.move(direction));
+
+        assertEquals(before, board);
+        assertTrue(board.repOK());
     }
 }

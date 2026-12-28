@@ -34,10 +34,17 @@ public class BoardProperties {
     public void movesKeepTheSumOfTheTiles(@From(GridGenerator.class) Grid grid, Direction direction) {
         int[][] cells = grid.cells();
         boolean horizontal = direction == Direction.LEFT || direction == Direction.RIGHT;
-        // This postcondition requires both the merged tiles and the score to fit in an int.
-        assumeTrue(Boards.axisMoves(cells, horizontal).representable());
+        Boards.AxisMoves moves = Boards.axisMoves(cells, horizontal);
         Board board = grid.toBoard();
-        board.move(direction);
+        if (moves.largestPair() == Cell.MAX_VALUE) {
+            assertThrows(IllegalArgumentException.class, () -> board.move(direction));
+            assertArrayEquals(cells, values(board));
+            assertEquals(0, board.getScore());
+        } else {
+            // Several legal merges can still overflow the score.
+            assumeTrue(moves.representable());
+            board.move(direction);
+        }
         assertEquals(sum(cells), sum(values(board)));
         assertTrue(board.repOK());
     }
