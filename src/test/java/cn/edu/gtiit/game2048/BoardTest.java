@@ -1130,4 +1130,50 @@ class BoardTest {
         assertEquals(before, board);
         assertTrue(board.repOK());
     }
+
+    @ParameterizedTest
+    @EnumSource(Direction.class)
+    void scoreOverflowPreservesBoard(Direction direction) {
+        int half = Cell.MAX_VALUE / 2;
+        Board board = Board.of(new int[][]{{half, half}, {half, half}});
+        Board before = new Board(board);
+
+        assertThrows(ArithmeticException.class, () -> board.move(direction));
+
+        assertEquals(before, board);
+        assertTrue(board.repOK());
+    }
+
+    @Test
+    void scoreOverflowIncludesPointsFromEarlierMoves() {
+        int v = Cell.MAX_VALUE / 4;
+        Board board = Board.of(new int[][]{{v, v}, {v, v}});
+        assertTrue(board.moveLeft());
+        assertEquals(Cell.MAX_VALUE, board.getScore());
+        Board before = new Board(board);
+
+        assertThrows(ArithmeticException.class, board::moveUp);
+
+        assertEquals(before, board);
+        assertTrue(board.repOK());
+        assertTrue(board.moveRight());
+        assertEquals(Cell.MAX_VALUE, board.getScore());
+    }
+
+    @Test
+    void tileOverflowStillRejectsAMoveThatAlsoOverflowsTheScore() {
+        int max = Cell.MAX_VALUE;
+        int half = max / 2;
+        Board board = Board.of(new int[][]{
+                {half, half, 0},
+                {half, half, 0},
+                {max, max, 0}
+        });
+        Board before = new Board(board);
+
+        assertThrows(IllegalArgumentException.class, board::moveLeft);
+
+        assertEquals(before, board);
+        assertTrue(board.repOK());
+    }
 }

@@ -36,14 +36,15 @@ public class BoardProperties {
         boolean horizontal = direction == Direction.LEFT || direction == Direction.RIGHT;
         Boards.AxisMoves moves = Boards.axisMoves(cells, horizontal);
         Board board = grid.toBoard();
-        if (moves.largestPair() == Cell.MAX_VALUE) {
-            assertThrows(IllegalArgumentException.class, () -> board.move(direction));
+        if (!moves.representable()) {
+            Class<? extends RuntimeException> expected = moves.largestPair() == Cell.MAX_VALUE
+                    ? IllegalArgumentException.class : ArithmeticException.class;
+            assertThrows(expected, () -> board.move(direction));
             assertArrayEquals(cells, values(board));
             assertEquals(0, board.getScore());
         } else {
-            // Several legal merges can still overflow the score.
-            assumeTrue(moves.representable());
             board.move(direction);
+            assertEquals(moves.points(), board.getScore());
         }
         assertEquals(sum(cells), sum(values(board)));
         assertTrue(board.repOK());
