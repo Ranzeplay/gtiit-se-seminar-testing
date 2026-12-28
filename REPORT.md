@@ -1,6 +1,8 @@
 # Lab 2 report: Property-Based Testing and Random Test Generation
 
-Team members:
+Team members: 
+- Hongchen Zhao 999025752
+- Ranze Feng 999025166
 
 ## 1. Randoop runs
 
