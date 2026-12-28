@@ -21,12 +21,28 @@ public class GeneratorMeasurement {
     @Test
     void measureCellGenerator() {
         CellGenerator generator = new CellGenerator();
+        SourceOfRandomness sampleRandom = source();
         SourceOfRandomness random = source();
-        Map<Integer, Integer> values = new TreeMap<>();
+        TreeMap<Integer, Integer> sample = new TreeMap<>();
+        TreeMap<Integer, Integer> revised = new TreeMap<>();
         for (int i = 0; i < SAMPLE_COUNT; i++) {
-            values.merge(generator.generate(random, null).getValue(), 1, Integer::sum);
+            // Replay randoop-v2, which only drew a tile exponent for a nonempty cell.
+            int value = sampleRandom.nextInt(0, 4) == 0 ? 0 : 1 << sampleRandom.nextInt(1, 11);
+            sample.merge(value, 1, Integer::sum);
+            Cell cell = generator.generate(random, null);
+            assertTrue(cell.repOK(), cell::toString);
+            revised.merge(cell.getValue(), 1, Integer::sum);
         }
-        displayCounter("Cell values", values);
+        displayCounter("Sample CellGenerator", sample);
+        displayCounter("Revised CellGenerator", revised);
+
+        assertEquals(2048, sample.lastKey());
+        Set<Integer> valid = new HashSet<>();
+        valid.add(0);
+        for (int exponent = 1; exponent <= 30; exponent++) {
+            valid.add(1 << exponent);
+        }
+        assertEquals(valid, revised.keySet());
     }
 
     @Test

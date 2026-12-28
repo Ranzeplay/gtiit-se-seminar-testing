@@ -257,4 +257,16 @@ public class BoardProperties {
         assertEquals(0, board.getMaxValue());
         assertTrue(board.repOK());
     }
+
+    @Property
+    public void equalityDistinguishesCopiesFromOtherTypes(@From(GridGenerator.class) Grid grid) {
+        Board board = grid.toBoard();
+        Board copy = new Board(board);
+
+        assertTrue(copy.repOK());
+        assertEquals(board, copy);
+        assertEquals(copy, board);
+        assertEquals(board.hashCode(), copy.hashCode());
+        assertNotEquals(board, grid);
+    }
 }
